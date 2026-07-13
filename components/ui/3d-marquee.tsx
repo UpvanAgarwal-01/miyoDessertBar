@@ -11,6 +11,7 @@
 import { motion } from 'framer-motion'
 import { type ClassValue, clsx } from 'clsx'
 import { twMerge } from 'tailwind-merge'
+import Image from 'next/image'
 
 function cn(...inputs: ClassValue[]) { return twMerge(clsx(inputs)) }
 
@@ -72,11 +73,13 @@ const ThreeDMarquee = ({
                 className='flex flex-col items-start gap-6 max-sm:gap-3'
               >
                 {subarray.map((src, imageIndex) => (
-                  <div className='relative w-full' key={imageIndex + src}>
-                    <img
-                      className='aspect-[4/3] h-full w-full rounded-lg bg-neutral-100 object-cover select-none dark:bg-neutral-900 shadow-2xl'
+                  <div className='relative w-full aspect-[4/3]' key={imageIndex + src}>
+                    <Image
+                      className='rounded-lg bg-neutral-100 object-cover select-none dark:bg-neutral-900 shadow-2xl'
                       key={imageIndex}
                       src={src}
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                       draggable={false}
                       alt={`Dessert ${imageIndex + 1}`}
                     />

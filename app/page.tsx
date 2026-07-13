@@ -23,7 +23,7 @@ const TOTAL_FRAMES = 120;
 const SEQUENCE_PATH = "/sequence-1";
 
 const galleryItems: GalleryItem[] = [
-  { image: "https://images.unsplash.com/photo-1551024601-bec78aea704b?w=800&q=80", text: "Chocolate Drizzle" },
+  { image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqJww5uvg7-3T-hvQ971C2naaSnXnlDwsszK-WsG80pg&s", text: "Chocolate Drizzle" },
   { image: "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?w=800&q=80", text: "Berry Sundae" },
   { image: "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=800&q=80", text: "Tropical Float" },
   { image: "https://images.unsplash.com/photo-1579954115563-e72bf1a814bd?w=800&q=80", text: "Matcha Dream" },

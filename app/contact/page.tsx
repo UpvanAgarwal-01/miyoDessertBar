@@ -3,8 +3,6 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, Check } from "lucide-react";
-import { cn } from "@/lib/utils";
-import HeroText from "@/components/ui/hero-shutter-text";
 import { CinematicFooter } from "@/components/ui/motion-footer";
 import Image from "next/image";
 

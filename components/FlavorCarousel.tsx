@@ -1,11 +1,11 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState } from "react";
 import { motion, useScroll, useTransform, useMotionValueEvent } from "framer-motion";
-import { clsx } from "clsx";
+import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 
-function cn(...inputs: any[]) { return twMerge(clsx(inputs)); }
+function cn(...inputs: ClassValue[]) { return twMerge(clsx(inputs)); }
 
 const FLAVORS = [
   { id: 1, name: "Vanilla Bean", desc: "Classic. Rich. Timeless.", color: "bg-orange-50" },

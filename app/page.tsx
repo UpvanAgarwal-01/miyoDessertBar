@@ -1,101 +1,119 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useRef } from "react";
+import { AnimatePresence, useScroll } from "framer-motion";
+import Loader from "@/components/Loader";
+import ScrollCanvas from "@/components/ScrollCanvas";
+import StoryOverlay from "@/components/StoryOverlay";
+import FlavorCarousel from "@/components/FlavorCarousel";
+import ProductsCarousel from "@/components/ui/executive-impact-carousel";
+import { useImageSequence } from "@/hooks/useImageSequence";
+import dynamic from "next/dynamic";
+import { type GalleryItem } from "@/components/ui/circular-gallery-2";
+
+import { StaggerTestimonials } from "@/components/ui/stagger-testimonials";
+import { CinematicFooter } from "@/components/ui/motion-footer";
+
+const CircularGallery = dynamic(
+  () => import("@/components/ui/circular-gallery-2").then((mod) => mod.CircularGallery),
+  { ssr: false }
+);
+
+const TOTAL_FRAMES = 120;
+const SEQUENCE_PATH = "/sequence-1";
+
+const galleryItems: GalleryItem[] = [
+  { image: "https://images.unsplash.com/photo-1551024601-bec78aea704b?w=800&q=80", text: "Chocolate Drizzle" },
+  { image: "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?w=800&q=80", text: "Berry Sundae" },
+  { image: "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=800&q=80", text: "Tropical Float" },
+  { image: "https://images.unsplash.com/photo-1579954115563-e72bf1a814bd?w=800&q=80", text: "Matcha Dream" },
+  { image: "https://images.unsplash.com/photo-1551024506-0bccd828d307?w=800&q=80", text: "Caramel Swirl" },
+  { image: "https://images.unsplash.com/photo-1464305795204-6f5bbfc7fb81?w=800&q=80", text: "Pistachio Bliss" },
+  { image: "https://images.unsplash.com/photo-1514849302-984523450e18?w=800&q=80", text: "Strawberry Cloud" },
+  { image: "https://images.unsplash.com/photo-1505252870183-eceeafad76e0?w=800&q=80", text: "Espresso Shot" },
+  { image: "https://images.unsplash.com/photo-1550617931-e17a7b70dce2?w=800&q=80", text: "Midnight Fudge" },
+  { image: "https://images.unsplash.com/photo-1515037893149-de7f840978e2?w=800&q=80", text: "Vanilla Classic" },
+  { image: "https://images.unsplash.com/photo-1495147466023-ac5c588e2e94?w=800&q=80", text: "Coconut Oasis" },
+  { image: "https://images.unsplash.com/photo-1472555694391-399616d2b38e?w=800&q=80", text: "Rose Petal" },
+];
+
+
 
 export default function Home() {
-  return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="https://nextjs.org/icons/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-semibold">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+  const { images, progress, isLoaded } = useImageSequence(TOTAL_FRAMES, SEQUENCE_PATH);
+  const heroRef = useRef<HTMLDivElement>(null);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="https://nextjs.org/icons/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:min-w-44"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  // To avoid scroll jumping right when loaded
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [isLoaded]);
+
+  // Track the scroll progression specifically for the Hero section (which is 400vh)
+  // "end end" means progress goes 0→1 across the full 400vh container
+  const { scrollYProgress: heroProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end end"]
+  });
+
+  return (
+    <main className="relative bg-[#000000] w-full min-h-screen selection:bg-white/20">
+
+      <AnimatePresence>
+        {!isLoaded && <Loader progress={progress} />}
+      </AnimatePresence>
+
+      {/* HERO SECTION - 400vh */}
+      <div ref={heroRef} className="relative w-full h-[400vh]">
+        {/* Sticky container — canvas + text live together, scroll away together */}
+        <div className="sticky top-0 h-screen w-full overflow-hidden">
+          <ScrollCanvas images={images} progress={heroProgress} />
+          <StoryOverlay progress={heroProgress} />
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-6 flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
+      </div>
+
+      {/* FLAVOUR SELECTION SECTION */}
+      <FlavorCarousel />
+
+      {/* TOPPING/INSPIRATION CAROUSEL */}
+      <div className="relative z-30">
+        <ProductsCarousel />
+      </div>
+
+      {/* CIRCULAR GALLERY — Community Creations */}
+      <section className="relative z-30 bg-[#050505] py-32">
+        <div className="max-w-7xl mx-auto px-6 mb-16 text-center">
+          <h3 className="text-4xl md:text-6xl font-bold tracking-tight text-white mb-4">
+            Community Creations
+          </h3>
+          <p className="text-white/60 text-lg md:text-xl font-light max-w-2xl mx-auto">
+            See what others are building. Drag to explore the sweetest creations from the Miyo community.
+          </p>
+        </div>
+        <div className="relative h-[600px] w-full">
+          <CircularGallery
+            items={galleryItems}
+            bend={3}
+            borderRadius={0.05}
+            scrollEase={0.03}
           />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+        </div>
+      </section>
+      {/* TESTIMONIALS SECTION */}
+      <section className="relative z-30 bg-[#050505] py-32 border-t border-white/5">
+        <div className="max-w-7xl mx-auto px-6 mb-16 text-center">
+          <h3 className="text-4xl md:text-6xl font-bold tracking-tight text-white mb-4">
+            Sweet Words
+          </h3>
+          <p className="text-white/60 text-lg md:text-xl font-light max-w-2xl mx-auto">
+            Our community is at the heart of everything we build. Here’s what they have to say about the Miyo experience.
+          </p>
+        </div>
+        <StaggerTestimonials />
+      </section>
+
+      {/* CINEMATIC FOOTER */}
+      <CinematicFooter />
+
+    </main>
   );
 }

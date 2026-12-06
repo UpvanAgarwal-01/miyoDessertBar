@@ -7,16 +7,14 @@ import ScrollCanvas from "@/components/ScrollCanvas";
 import StoryOverlay from "@/components/StoryOverlay";
 import FlavorCarousel from "@/components/FlavorCarousel";
 import ProductsCarousel from "@/components/ui/executive-impact-carousel";
-import { useImageSequence } from "@/hooks/useImageSequence";
+import { frameSrc, useImageSequence } from "@/hooks/useImageSequence";
 import { type GalleryItem } from "@/components/ui/circular-gallery-2";
 import { CinematicFooter } from "@/components/ui/motion-footer";
-import { VisitProvider } from "@/components/miyo/visit";
-import JourneyTimeline from "@/components/miyo/JourneyTimeline";
 import TheWall from "@/components/miyo/TheWall";
 import LeaveReview from "@/components/miyo/LeaveReview";
 
-const TOTAL_FRAMES = 120;
-const SEQUENCE_PATH = "/sequence-1";
+const TOTAL_FRAMES = 90;
+const SEQUENCE_PATH = "/hero";
 
 // Real MIYO bowls built by guests, from @miyodessertbar on Instagram
 const galleryItems: GalleryItem[] = [
@@ -38,7 +36,7 @@ const galleryItems: GalleryItem[] = [
 ];
 
 // The homepage is a visit to the store, in the order you'd do it in person:
-// grab a cup, load it with toppings, post it on the wall, find the vibe, leave a review, head out.
+// grab a cup, load it with toppings, see what's fresh, find the vibe, leave a review, head out.
 export default function Home() {
   const { sequence, progress, ready } = useImageSequence(TOTAL_FRAMES, SEQUENCE_PATH);
   const heroRef = useRef<HTMLDivElement>(null);
@@ -56,42 +54,38 @@ export default function Home() {
   });
 
   return (
-    <VisitProvider>
-      <main className="relative bg-miyo-ink w-full min-h-screen selection:bg-miyo-pink/40">
+    <main className="relative bg-miyo-ink w-full min-h-screen selection:bg-miyo-pink/40">
 
-        <AnimatePresence>
-          {!ready && <Loader progress={progress} />}
-        </AnimatePresence>
+      <AnimatePresence>
+        {!ready && <Loader progress={progress} />}
+      </AnimatePresence>
 
-        <JourneyTimeline />
-
-        {/* Outside the door: the film, then the four beats */}
-        <div ref={heroRef} className="relative w-full h-[400vh]">
-          {/* Sticky container — canvas + text live together, scroll away together */}
-          <div className="sticky top-0 h-screen w-full overflow-hidden">
-            <ScrollCanvas sequence={sequence} progress={heroProgress} />
-            <StoryOverlay progress={heroProgress} />
-          </div>
+      {/* Outside the door: the film, then the four beats */}
+      <div ref={heroRef} className="relative w-full h-[400vh]">
+        {/* Sticky container — canvas + text live together, scroll away together */}
+        <div className="sticky top-0 h-screen w-full overflow-hidden">
+          <ScrollCanvas sequence={sequence} poster={frameSrc(SEQUENCE_PATH, 0)} progress={heroProgress} />
+          <StoryOverlay progress={heroProgress} />
         </div>
+      </div>
 
-        {/* 01 Grab a cup, 02 load it with toppings (the builder opens over the ring) */}
-        <FlavorCarousel />
+      {/* 01 Grab a cup, 02 load it with toppings (the builder opens over the ring) */}
+      <FlavorCarousel />
 
-        {/* 03 Post it on the wall, next to what everyone else made */}
-        <TheWall items={galleryItems} />
+      {/* 03 See what's fresh: the latest drops, then the wall of what everyone else made */}
+      <TheWall items={galleryItems} />
 
-        {/* 04 Grab a table and find the vibe */}
-        <div className="relative z-30">
-          <ProductsCarousel />
-        </div>
+      {/* 04 Grab a table and find the vibe */}
+      <div className="relative z-30">
+        <ProductsCarousel />
+      </div>
 
-        {/* 05 Leave a review */}
-        <LeaveReview />
+      {/* 05 Leave a review */}
+      <LeaveReview />
 
-        {/* Out the door */}
-        <CinematicFooter />
+      {/* Out the door */}
+      <CinematicFooter />
 
-      </main>
-    </VisitProvider>
+    </main>
   );
 }

@@ -54,13 +54,14 @@ export default function StoryOverlay({ progress }: { progress: MotionValue<numbe
         <h1>
           <Image
             src="/brand/miyo-wordmark-white.webp"
-            alt="MIYO"
+            alt="MIYO Dessert Bar"
             width={900}
             height={399}
             loading="eager"
             unoptimized
             className="w-[62vw] md:w-[26rem] h-auto drop-shadow-[0_4px_30px_rgba(0,0,0,0.55)]"
           />
+          <span className="sr-only">: freestyle, self-serve soft serve in Bandra West, Mumbai</span>
         </h1>
         <p className={`font-display uppercase text-2xl md:text-4xl tracking-wide mt-3 ${shadow}`}>
           The cooler kind of a bar
@@ -100,10 +101,15 @@ export default function StoryOverlay({ progress }: { progress: MotionValue<numbe
         style={{ opacity: opacityD, y: yD, pointerEvents: pointerD }}
         className="absolute text-center flex flex-col items-center max-w-4xl"
       >
-        <h2 className={`font-display uppercase text-7xl md:text-[10rem] leading-[0.86] tracking-wide ${shadow}`}>
-          Go crazy.
-          <br />
-          <span className="neon neon-pink">Go MIYO.</span>
+        <h2>
+          <Image
+            src="/brand/miyo-logo-white-lg.webp"
+            alt="MIYO Dessert Bar"
+            width={1100}
+            height={549}
+            unoptimized
+            className="w-[80vw] max-w-[22rem] md:max-w-none md:w-[36rem] h-auto drop-shadow-[0_0_28px_rgba(236,72,153,0.55)]"
+          />
         </h2>
         <p className="mt-6 font-bold uppercase text-[11px] md:text-sm tracking-[0.3em] text-white/75 mb-10">
           Bandra West · Open 7 days · Late nights

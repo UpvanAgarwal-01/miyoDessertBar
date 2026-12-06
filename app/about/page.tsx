@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { CinematicFooter } from "@/components/ui/motion-footer";
 import { cn } from "@/lib/utils";
 import { HandArrow, HandNote, Sticker, VISIT } from "@/components/miyo/ui";
+import HorizontalStory, { type Chapter } from "@/components/miyo/HorizontalStory";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -40,15 +41,10 @@ const STATS = [
 ];
 
 // The one-year recap, chapter by chapter, in the founders' own words (condensed)
-const CHAPTERS: {
-  when?: string;
-  title: string;
-  body: ReactNode;
-  kicker?: string;
-  image?: { src: string; alt: string; caption: string; ratio: string };
-}[] = [
+const CHAPTERS: Chapter[] = [
   {
     when: "Australia · 2024",
+    tag: "Coffee",
     title: "It started over coffee.",
     body: (
       <>
@@ -62,11 +58,12 @@ const CHAPTERS: {
       src: "/team/coffee.jpg",
       alt: "Nishit and Atharva in Australia, before MIYO",
       caption: "the Australia days",
-      ratio: "aspect-[1440/670]",
+      ratio: 1440 / 670,
     },
   },
   {
     when: "The plan: March 2025",
+    tag: "The plan",
     title: "We thought six months was enough.",
     body: (
       <>
@@ -77,6 +74,7 @@ const CHAPTERS: {
     ),
   },
   {
+    tag: "The vision",
     title: "Nobody could see what we saw.",
     body: (
       <>
@@ -89,6 +87,7 @@ const CHAPTERS: {
   },
   {
     when: "March – August 2025",
+    tag: "The chaos",
     title: "The chaos before launch.",
     body: (
       <>
@@ -101,6 +100,7 @@ const CHAPTERS: {
   },
   {
     when: "October 2025",
+    tag: "Launch",
     title: "We launched. And then, nothing.",
     body: (
       <>
@@ -111,6 +111,7 @@ const CHAPTERS: {
     ),
   },
   {
+    tag: "Viral",
     title: "Then one reel went viral.",
     body: (
       <>
@@ -123,10 +124,11 @@ const CHAPTERS: {
       src: "/instagram/vibe/friday-nights.jpg",
       alt: "A packed Friday night at MIYO",
       caption: "a friday night at MIYO",
-      ratio: "aspect-[3/4]",
+      ratio: 3 / 4,
     },
   },
   {
+    tag: "All in",
     title: "And we went all in.",
     body: (
       <>
@@ -140,7 +142,7 @@ const CHAPTERS: {
 
 export default function AboutPage() {
   return (
-    <main className="relative bg-miyo-ink w-full min-h-screen text-white overflow-x-hidden selection:bg-miyo-pink/40">
+    <main className="relative bg-miyo-ink w-full min-h-screen text-white overflow-x-clip selection:bg-miyo-pink/40">
 
       {/* HERO: the crew */}
       <section className="relative tile-grid pt-28 md:pt-32 pb-20 md:pb-28">
@@ -266,57 +268,12 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* THE STORY */}
-      <section className="relative tile-grid py-24 md:py-32">
-        <div className="max-w-6xl mx-auto px-6 md:px-10">
-          <Reveal className="mb-16 md:mb-24">
-            <Sticker>How we got here</Sticker>
-            <h2 className="mt-5 font-display uppercase text-6xl md:text-8xl leading-[0.9] tracking-wide">
-              One year, <span className="text-miyo-yellow">seven chapters</span>
-            </h2>
-          </Reveal>
-
-          <ol className="space-y-20 md:space-y-28">
-            {CHAPTERS.map((c, i) => {
-              const flip = i % 2 === 1;
-              return (
-                <li key={c.title} className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-center">
-                  <Reveal className={cn("md:col-span-7", flip && "md:order-2 md:text-right")}>
-                    <div className={cn("flex items-center gap-4", flip && "md:justify-end")}>
-                      <span className="font-display text-5xl md:text-6xl leading-none text-transparent [-webkit-text-stroke:1.5px_rgba(255,255,255,0.55)]">
-                        {String(i + 1).padStart(2, "0")}
-                      </span>
-                      {c.when && <Sticker tone={i % 3 === 0 ? "red" : i % 3 === 1 ? "yellow" : "pink"}>{c.when}</Sticker>}
-                    </div>
-                    <h3 className="mt-4 font-sans font-wide font-black uppercase text-3xl md:text-5xl leading-[0.92]">{c.title}</h3>
-                    <p className={cn("mt-5 text-base md:text-lg leading-relaxed text-white/75 max-w-xl [&_strong]:text-white [&_strong]:font-bold", flip && "md:ml-auto")}>
-                      {c.body}
-                    </p>
-                    {c.kicker && (
-                      <p className="mt-4 font-sans font-wide font-black uppercase text-xl md:text-2xl text-miyo-pink">{c.kicker}</p>
-                    )}
-                  </Reveal>
-
-                  <Reveal className={cn("md:col-span-5", flip && "md:order-1")} delay={0.1}>
-                    {c.image ? (
-                      <figure className={cn("relative bg-white p-2.5 pb-11 shadow-[0_24px_60px_rgba(0,0,0,0.55)]", flip ? "-rotate-2" : "rotate-2")}>
-                        <div className={cn("relative overflow-hidden bg-black", c.image.ratio)}>
-                          <Image src={c.image.src} alt={c.image.alt} fill sizes="(min-width: 768px) 420px, 90vw" className="object-cover" />
-                        </div>
-                        <figcaption className="absolute bottom-2.5 left-3 font-hand font-bold text-miyo-ink text-2xl leading-none">
-                          {c.image.caption}
-                        </figcaption>
-                      </figure>
-                    ) : (
-                      <div className={cn("hidden md:block h-px bg-gradient-to-r from-white/25 to-transparent", flip && "bg-gradient-to-l")} />
-                    )}
-                  </Reveal>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-      </section>
+      {/* THE STORY: told sideways, chapter by chapter */}
+      <HorizontalStory
+        chapters={CHAPTERS}
+        eyebrow="How we got here"
+        heading={<>One year, <span className="text-miyo-yellow">seven chapters</span></>}
+      />
 
       {/* JUST THE BEGINNING */}
       <section className="relative bg-miyo-red py-24 md:py-32 overflow-hidden">

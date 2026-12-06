@@ -10,8 +10,9 @@ export type FrameSequence = {
 
 // Requests in flight at once. Enough to keep the line busy without crowding out the rest of the page
 const CONCURRENCY = 6;
-// The first pass takes every 8th frame (plus the last), so the film can be scrubbed end to end
-// after about 16 downloads. Later passes fill in every 4th, 2nd, then every frame
+// After the first frame, a pass takes every 8th frame (plus the last), so the film can be scrubbed
+// end to end after about a dozen downloads. Then the opening, where the visitor starts scrolling,
+// fills in completely, and after that the rest of the film: every 4th, 2nd, then every frame
 const FIRST_STRIDE = 8;
 
 function createSequence(count: number) {
@@ -28,7 +29,7 @@ function createSequence(count: number) {
   return { sequence, notify: () => listeners.forEach((fn) => fn()) };
 }
 
-function loadOrder(count: number) {
+function loadOrder(count: number, opening: number) {
   const order: number[] = [];
   const queued = new Set<number>();
   const add = (i: number) => {
@@ -39,34 +40,46 @@ function loadOrder(count: number) {
   };
   for (let i = 0; i < count; i += FIRST_STRIDE) add(i);
   add(count - 1);
-  const firstPass = order.length;
+  const openingEnd = Math.ceil(count * opening);
+  for (let i = 0; i < openingEnd; i++) add(i);
   for (let stride = FIRST_STRIDE / 2; stride >= 1; stride /= 2) {
     for (let i = 0; i < count; i += stride) add(i);
   }
-  return { order, firstPass };
+  return { order };
 }
 
+/** Where frame `index` (0-based) of the film lives */
+export const frameSrc = (sequencePath: string, index: number) =>
+  `${sequencePath}/frame-${String(index + 1).padStart(3, "0")}.webp`;
+
+// Resolves once the page itself has finished loading, so the film never competes with it
+const pageLoaded = () =>
+  new Promise<void>((resolve) => {
+    if (document.readyState === "complete") resolve();
+    else window.addEventListener("load", () => resolve(), { once: true });
+  });
+
 /**
- * Loads the hero film without holding the page hostage: `ready` turns true once the first pass is in,
- * and the remaining frames keep arriving in the background at low priority.
+ * Loads the hero film without holding the page hostage: `ready` turns true as soon as the first
+ * frame is in (the page already shows it as a plain image, so it's usually instant), and the rest
+ * of the film arrives once the page has finished loading, at low priority.
  * Progress is a motion value, so the loader can follow it without re-rendering the page.
  */
-export function useImageSequence(frameCount: number, sequencePath: string) {
+export function useImageSequence(frameCount: number, sequencePath: string, opening = 0.3) {
   const [{ sequence, notify }] = useState(() => createSequence(frameCount));
   const [progress] = useState<MotionValue<number>>(() => motionValue(0));
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    const { order, firstPass } = loadOrder(frameCount);
-    let next = 0;
-    let firstPassDone = 0;
+    const { order } = loadOrder(frameCount, opening);
+    let next = 1; // order[0] is the first frame, loaded on its own below
 
     const load = async (index: number, early: boolean) => {
       const img = new Image();
       img.decoding = "async";
-      if (!early) img.setAttribute("fetchpriority", "low");
-      img.src = `${sequencePath}/ezgif-frame-${String(index + 1).padStart(3, "0")}.jpg`;
+      img.setAttribute("fetchpriority", early ? "high" : "low");
+      img.src = frameSrc(sequencePath, index);
       try {
         // Decode before it's used, so drawing it during a scroll doesn't stall on the decode
         await img.decode();
@@ -79,22 +92,23 @@ export function useImageSequence(frameCount: number, sequencePath: string) {
     };
 
     const worker = async () => {
-      while (!cancelled && next < order.length) {
-        const position = next++;
-        const early = position < firstPass;
-        await load(order[position], early);
-        if (cancelled || !early) continue;
-        firstPassDone++;
-        progress.set(firstPassDone / firstPass);
-        if (firstPassDone === firstPass) setReady(true);
-      }
+      while (!cancelled && next < order.length) await load(order[next++], false);
     };
 
-    for (let i = 0; i < CONCURRENCY; i++) worker();
+    (async () => {
+      await load(order[0], true);
+      if (cancelled) return;
+      progress.set(1);
+      setReady(true);
+      await pageLoaded();
+      if (cancelled) return;
+      for (let i = 0; i < CONCURRENCY; i++) worker();
+    })();
+
     return () => {
       cancelled = true;
     };
-  }, [frameCount, sequencePath, sequence, notify, progress]);
+  }, [frameCount, sequencePath, opening, sequence, notify, progress]);
 
   return { sequence, progress, ready };
 }

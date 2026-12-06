@@ -17,7 +17,7 @@ import { serif } from "@/components/fonts";
 import { glowBackground, glowTones } from "@/components/glow";
 import { cn } from "@/lib/utils";
 import { HandArrow, HandNote, StepLabel } from "@/components/miyo/ui";
-import { goTo, useVisit, type Creation } from "@/components/miyo/visit";
+import { goTo } from "@/components/miyo/visit";
 
 const FLAVORS = [
   { id: 1, name: "Salted Caramel", tint: "214,140,60", desc: "Buttery. Golden. Indulgent.", image: "/flavors/salted-caramel.png" },
@@ -138,13 +138,6 @@ export default function FlavorCarousel() {
   // The base the user clicked, and where its cup was on screen when they clicked it
   const [picked, setPicked] = useState<{ index: number; from: DOMRect } | null>(null);
   const ringShown = useMotionValue(1);
-  const { setBuilding, saveCreation } = useVisit();
-
-  // Let the rest of the page know the builder is open (the visit rail steps aside)
-  useEffect(() => {
-    setBuilding(!!picked);
-  }, [picked, setBuilding]);
-
   useEffect(() => {
     const controls = animate(ringShown, picked ? 0 : 1, { duration: picked ? 0.35 : 0.6, delay: picked ? 0 : 0.2 });
     return () => controls.stop();
@@ -189,12 +182,11 @@ export default function FlavorCarousel() {
     requestAnimationFrame(() => setPicked({ index, from: el.getBoundingClientRect() }));
   }, []);
   const closeBuilder = useCallback(() => setPicked(null), []);
-  // Cup's built: keep it, close the builder, then take it over to the wall to post it
-  const finishCup = useCallback((c: Creation) => {
-    saveCreation(c);
+  // Cup's built and shared: close the builder, then head on to see what's fresh
+  const finishCup = useCallback(() => {
     setPicked(null);
     window.setTimeout(() => goTo("wall"), 450);
-  }, [saveCreation]);
+  }, []);
 
   // Track the scroll relative to this specific 300vh container
   const { scrollYProgress } = useScroll({

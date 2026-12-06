@@ -152,14 +152,10 @@ const styles = `
     box-sizing: border-box;
   }
 
+  /* Phones keep the same three staggered columns, just smaller, so the wall is about a screen tall */
   @media (max-width: 768px) {
     .col-scroll {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-      padding: 0 1rem;
-      gap: 3rem;
-      align-items: center;
+      width: 94vw;
     }
   }
 
@@ -174,15 +170,6 @@ const styles = `
     margin-top: 8vh;
   }
 
-  @media (max-width: 768px) {
-    .col-scroll__box--odd {
-      margin-top: 0;
-    }
-    .col-scroll__box {
-      width: 100%;
-      align-items: center;
-    }
-  }
 
   .col-scroll__list {
     display: flex;
@@ -193,7 +180,7 @@ const styles = `
 
   @media (max-width: 768px) {
     .col-scroll__list {
-      gap: 2rem;
+      gap: 2vw;
     }
   }
 
@@ -208,12 +195,6 @@ const styles = `
     background: transparent;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-  }
-
-  @media (max-width: 768px) {
-    .product-card {
-      width: 90vw;
-    }
   }
 
   .col-scroll__img-wrapper {
@@ -361,15 +342,29 @@ const styles = `
   }
 
   @media (max-width: 768px) {
+    .col-scroll__img-wrapper,
+    .col-scroll__img-wrapper img {
+      border-radius: 8px;
+    }
+    .product-card__info {
+      bottom: 0.6rem;
+      padding: 0 0.35rem;
+    }
+    .product-card__info::before {
+      inset: -2.5rem 0 -0.6rem;
+    }
     .product-card__title {
-      font-size: 1rem;
+      font-size: 0.85rem;
+      margin-bottom: 0.3rem;
     }
-    .product-card__price-wrapper {
-      font-size: 0.9rem;
+    .product-card__price {
+      font-size: 0.45rem;
+      letter-spacing: 0.1em;
+      padding: 0.15rem 0.35rem;
     }
+    /* Too narrow for the Instagram button; a tap still flips to the second photo */
     .product-card__btn {
-      padding: 0.6rem 1.2rem;
-      font-size: 0.7rem;
+      display: none;
     }
   }
 `;
@@ -380,10 +375,12 @@ export default function ProductsCarousel() {
   useLayoutEffect(() => {
     if (!containerRef.current) return;
 
-    // Only apply scroll animation on desktop
+    // The columns drift in opposite directions as you scroll. On phones the columns are about a
+    // screen tall, so they drift a fixed, gentler amount
     const mm = gsap.matchMedia();
 
-    mm.add("(min-width: 769px)", () => {
+    mm.add({ desktop: "(min-width: 769px)", phone: "(max-width: 768px)" }, (context) => {
+      const phone = !!context.conditions?.phone;
       const ctx = gsap.context(() => {
         // Animate odd columns: they translate upward as the user scrolls down,
         // creating the classic alternating-direction masonry effect.
@@ -391,7 +388,7 @@ export default function ProductsCarousel() {
 
         oddLists.forEach((list) => {
           gsap.to(list, {
-            y: () => -(list.offsetHeight - window.innerHeight) * 0.3,
+            y: () => (phone ? -window.innerHeight * 0.06 : -Math.max(0, list.offsetHeight - window.innerHeight) * 0.3),
             ease: "none",
             scrollTrigger: {
               trigger: containerRef.current,
@@ -407,7 +404,7 @@ export default function ProductsCarousel() {
 
         evenLists.forEach((list) => {
           gsap.to(list, {
-            y: () => (list.offsetHeight - window.innerHeight) * 0.15,
+            y: () => (phone ? window.innerHeight * 0.03 : Math.max(0, list.offsetHeight - window.innerHeight) * 0.15),
             ease: "none",
             scrollTrigger: {
               trigger: containerRef.current,
@@ -478,8 +475,8 @@ export default function ProductsCarousel() {
   );
 }
 
-// Three columns across 90vw (capped at 1400px) on desktop, one 90vw column on phones
-const CARD_SIZES = "(max-width: 768px) 90vw, min(30vw, 460px)";
+// Three columns across 90vw (capped at 1400px) on desktop and 94vw on phones
+const CARD_SIZES = "(max-width: 768px) 31vw, min(30vw, 460px)";
 
 function ProductCard({ product }: { product: Product }) {
   return (

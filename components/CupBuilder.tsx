@@ -3,13 +3,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { animate, motion, useAnimate, useMotionValue, useTransform } from "framer-motion";
-import { Check, ArrowLeft, ArrowRight } from "lucide-react";
+import { Check, ArrowLeft, ArrowRight, Download, Share2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { serif } from "@/components/fonts";
 import { glowBackground, glowTones } from "@/components/glow";
 import { BASE_GRAMS, CupArt, TOPPINGS } from "@/components/miyo/cup";
 import { HandNote, StepLabel } from "@/components/miyo/ui";
-import type { Creation } from "@/components/miyo/visit";
+import { makeShareImage, shareFileName } from "@/components/miyo/shareCup";
 
 export type BuilderFlavor = {
   id: number;
@@ -26,8 +26,8 @@ export default function CupBuilder({ flavor, from, onClose, onDone }: {
   /** Where the clicked cup was on screen, so the big cup can fly out from exactly there */
   from: DOMRect;
   onClose: () => void;
-  /** The visitor is happy with their cup and takes it to a table */
-  onDone: (creation: Creation) => void;
+  /** The visitor is done with their cup and heads on to see what's fresh */
+  onDone: () => void;
 }) {
   const [picked, setPicked] = useState<string[]>([]);
   const [cupScope, animateCup] = useAnimate();
@@ -73,8 +73,46 @@ export default function CupBuilder({ flavor, from, onClose, onDone }: {
     return () => c.stop();
   }, [grams, shown]);
 
-  const done = () =>
-    onDone({ base: flavor.name, baseImage: flavor.image, tint: flavor.tint, toppings: picked, grams });
+  // Once they're done, the cup becomes a story-sized picture they can share or save.
+  // It's drawn as soon as they finish, so the share sheet can open straight from the tap
+  const [ready, setReady] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [canShare, setCanShare] = useState(false);
+  const [note, setNote] = useState("");
+  useEffect(() => {
+    if (!ready) return;
+    let live = true;
+    setFile(null);
+    makeShareImage({ flavor: flavor.name, flavorImage: flavor.image, tint: flavor.tint, toppings: picked, grams })
+      .then((blob) => {
+        if (!live) return;
+        const f = new File([blob], shareFileName(flavor.name), { type: "image/jpeg" });
+        setFile(f);
+        setCanShare(typeof navigator.canShare === "function" && navigator.canShare({ files: [f] }));
+      })
+      .catch(() => { if (live) setNote("Couldn't draw your cup this time. Try again in a sec."); });
+    return () => { live = false; };
+  }, [ready, flavor, picked, grams]);
+
+  const save = () => {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = file.name;
+    a.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setNote("Saved. Post it and tag @miyodessertbar");
+  };
+  const share = async () => {
+    if (!file) return;
+    try {
+      await navigator.share({ files: [file], text: `Built my own ${flavor.name} cup at MIYO 🍦 @miyodessertbar` });
+    } catch (e) {
+      // Closing the share sheet isn't an error worth showing
+      if ((e as Error).name !== "AbortError") save();
+    }
+  };
 
   return (
     <motion.div
@@ -125,6 +163,8 @@ export default function CupBuilder({ flavor, from, onClose, onDone }: {
             <ArrowLeft className="w-3.5 h-3.5" /> Change base
           </button>
 
+{!ready ? (
+<>
           <StepLabel n={2} className="mb-3 md:mb-4">Choose your toppings</StepLabel>
           <h3 className={cn(serif.className, "italic text-white text-4xl md:text-6xl leading-none")}>{flavor.name}</h3>
 
@@ -171,7 +211,7 @@ export default function CupBuilder({ flavor, from, onClose, onDone }: {
             })}
           </div>
 
-          {/* Weigh it, then take it to the wall */}
+          {/* Weigh it, then make it something to show off */}
           <div className="mt-4 md:mt-6 flex items-stretch gap-3">
             <div className="flex-none rounded-lg border border-white/15 bg-black/70 px-3 py-2 md:px-4 md:py-2.5">
               <p className="font-bold uppercase text-[9px] tracking-[0.3em] text-white/45">On the scale</p>
@@ -181,7 +221,7 @@ export default function CupBuilder({ flavor, from, onClose, onDone }: {
               </p>
             </div>
             <button
-              onClick={done}
+              onClick={() => setReady(true)}
               className="group flex-1 flex items-center justify-between gap-3 rounded-lg bg-miyo-red hover:bg-white hover:text-miyo-red text-white px-4 md:px-5 transition-colors duration-300"
             >
               <span className="text-left">
@@ -189,7 +229,7 @@ export default function CupBuilder({ flavor, from, onClose, onDone }: {
                   {picked.length === 0 ? "Just the base" : "I'm done"}
                 </span>
                 <span className="block mt-1 text-[10px] uppercase tracking-[0.16em] opacity-75 font-semibold leading-tight">
-                  Weigh, pay & pin it up
+                  Weigh it & share it
                 </span>
               </span>
               <ArrowRight className="w-5 h-5 flex-none transition-transform group-hover:translate-x-1" />
@@ -206,6 +246,60 @@ export default function CupBuilder({ flavor, from, onClose, onDone }: {
               </button>
             )}
           </div>
+</>
+) : (
+<>
+          <StepLabel n={2} className="mb-3 md:mb-4">Your cup&apos;s ready</StepLabel>
+          <h3 className={cn(serif.className, "italic text-white text-4xl md:text-6xl leading-none")}>{flavor.name}</h3>
+          <HandNote className="mt-3 md:mt-4 text-miyo-yellow text-lg md:text-xl">
+            {grams}g of it. Show it off, then come build the real thing
+          </HandNote>
+
+          <div className="mt-6 md:mt-8 flex flex-col gap-2.5">
+            {canShare && (
+              <button
+                onClick={share}
+                disabled={!file}
+                className="flex items-center justify-between gap-3 rounded-lg bg-miyo-red hover:bg-white hover:text-miyo-red text-white px-5 py-4 transition-colors duration-300 disabled:opacity-60"
+              >
+                <span className="font-wide font-black uppercase text-sm md:text-base leading-none">Share your cup</span>
+                <Share2 className="w-5 h-5" />
+              </button>
+            )}
+            <button
+              onClick={save}
+              disabled={!file}
+              className={cn(
+                "flex items-center justify-between gap-3 rounded-lg px-5 py-4 transition-colors duration-300 disabled:opacity-60",
+                canShare
+                  ? "border border-white/20 text-white hover:bg-white/10"
+                  : "bg-miyo-red hover:bg-white hover:text-miyo-red text-white"
+              )}
+            >
+              <span className="font-wide font-black uppercase text-sm md:text-base leading-none">
+                {file ? "Save the picture" : "Drawing your cup…"}
+              </span>
+              <Download className="w-5 h-5" />
+            </button>
+            <p role="status" className="min-h-[1.25rem] text-xs text-white/60">{note}</p>
+          </div>
+
+          <div className="mt-2 flex items-center justify-between gap-4">
+            <button
+              onClick={() => { setReady(false); setNote(""); }}
+              className="flex items-center gap-2 whitespace-nowrap text-white/55 hover:text-white font-bold text-[10px] md:text-[11px] uppercase tracking-[0.14em] md:tracking-[0.2em] transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" /> Add more toppings
+            </button>
+            <button
+              onClick={onDone}
+              className="group flex items-center gap-2 whitespace-nowrap text-white hover:text-miyo-yellow font-bold text-[10px] md:text-[11px] uppercase tracking-[0.14em] md:tracking-[0.2em] transition-colors"
+            >
+              See what&apos;s fresh <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+            </button>
+          </div>
+</>
+)}
         </div>
       </motion.div>
     </motion.div>

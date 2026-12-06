@@ -25,13 +25,13 @@ const defaultImages = [
   'https://images.unsplash.com/photo-1551024506-0bccd828d307?w=800&q=80',
   'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?w=800&q=80',
   'https://images.unsplash.com/photo-1495147466023-ac5c588e2e94?w=800&q=80',
-  'https://images.unsplash.com/photo-1579954115563-e72bf1a814bd?w=800&q=80',
+  'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?w=800&q=80',
   'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=800&q=80',
-  'https://images.unsplash.com/photo-1514849302-984523450e18?w=800&q=80',
-  'https://images.unsplash.com/photo-1472555694391-399616d2b38e?w=800&q=80',
+  'https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?w=800&q=80',
+  'https://images.unsplash.com/photo-1501443762994-82bd5dace89a?w=800&q=80',
   'https://images.unsplash.com/photo-1550617931-e17a7b70dce2?w=800&q=80',
   'https://images.unsplash.com/photo-1515037893149-de7f840978e2?w=800&q=80',
-  'https://images.unsplash.com/photo-1505252870183-eceeafad76e0?w=800&q=80',
+  'https://images.unsplash.com/photo-1571115177098-24ec42ed204d?w=800&q=80',
   'https://images.unsplash.com/photo-1464305795204-6f5bbfc7fb81?w=800&q=80',
 ]
 

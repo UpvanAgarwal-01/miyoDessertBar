@@ -1,10 +1,17 @@
 "use client";
 
-import { motion, useScroll, useTransform, MotionValue } from "framer-motion";
+import { motion, useMotionValue, useMotionValueEvent, useTransform, MotionValue } from "framer-motion";
+import { HandNote } from "@/components/miyo/ui";
+import { goTo } from "@/components/miyo/visit";
 
-export default function StoryOverlay({ progress }: { progress?: MotionValue<number> }) {
-  const { scrollYProgress: globalScroll } = useScroll();
-  const scrollYProgress = progress || globalScroll;
+// The four beats over the hero film, in MIYO's own words: the bar, the rules (there are none),
+// how you pay, and the invitation in
+export default function StoryOverlay({ progress }: { progress: MotionValue<number> }) {
+  // Follow the hero's progress through a plain motion value. Fed straight from useScroll, framer
+  // hands opacity fades to the browser's native scroll timeline, which tracks the whole page
+  // instead of just the hero, so the beats would drift further out of place the longer the page gets
+  const scrollYProgress = useMotionValue(progress.get());
+  useMotionValueEvent(progress, "change", (v) => scrollYProgress.set(v));
 
   // Beat A: 0% - 20%
   const opacityA = useTransform(scrollYProgress, [0, 0.05, 0.15, 0.2], [0, 1, 1, 0]);
@@ -18,77 +25,85 @@ export default function StoryOverlay({ progress }: { progress?: MotionValue<numb
   const opacityC = useTransform(scrollYProgress, [0.48, 0.52, 0.68, 0.72], [0, 1, 1, 0]);
   const yC = useTransform(scrollYProgress, [0.48, 0.72], [20, -20]);
 
-  // Beat D: 75% - 100%
-  const opacityD = useTransform(scrollYProgress, [0.72, 0.8, 0.95, 1], [0, 1, 1, 1]); // Keeping it visible at the end
+  // Beat D: 75% - 100%, stays up at the end
+  const opacityD = useTransform(scrollYProgress, [0.72, 0.8, 0.95, 1], [0, 1, 1, 1]);
   const yD = useTransform(scrollYProgress, [0.72, 1], [20, 0]);
+  const pointerD = useTransform(opacityD, (o) => (o > 0.5 ? "auto" : "none"));
 
   // Scroll Indicator Fade
   const scrollIndicatorOpacity = useTransform(scrollYProgress, [0, 0.05], [1, 0]);
 
+  const shadow = "[text-shadow:0_4px_30px_rgba(0,0,0,0.55)]";
+
   return (
-    <div className="absolute inset-0 pointer-events-none z-10 flex flex-col items-center justify-center p-8">
-      
+    <div className="absolute inset-0 pointer-events-none z-10 flex flex-col items-center justify-center p-6 md:p-8">
+
       {/* Scroll Indicator */}
-      <motion.div 
+      <motion.div
         style={{ opacity: scrollIndicatorOpacity }}
-        className="absolute bottom-12 flex flex-col items-center gap-2"
+        className="absolute bottom-10 flex flex-col items-center gap-2"
       >
-        <span className="text-[10px] uppercase tracking-[0.3em] text-white/50">Scroll to explore</span>
-        <div className="w-[1px] h-12 bg-gradient-to-b from-white/50 to-transparent" />
+        <HandNote className="text-miyo-yellow text-xl">scroll to come in</HandNote>
+        <div className="w-[2px] h-12 bg-gradient-to-b from-miyo-yellow to-transparent" />
       </motion.div>
 
-      {/* Beat A */}
-      <motion.div
-        style={{ opacity: opacityA, y: yA }}
-        className="absolute text-center flex flex-col items-center max-w-2xl"
-      >
-        <h2 className="text-4xl md:text-7xl font-bold tracking-tight mb-6">
-          Dessert, <span className="text-white/80 italic font-serif">Unscripted.</span>
-        </h2>
-        <p className="text-sm md:text-xl text-white/60 font-light tracking-wide max-w-sm">
-          Create what you crave. No rules. No limits.
+      {/* Beat A: the bar */}
+      <motion.div style={{ opacity: opacityA, y: yA }} className="absolute text-center flex flex-col items-center max-w-4xl">
+        <HandNote className="text-miyo-pink text-3xl md:text-4xl -rotate-3 mb-1">welcome to</HandNote>
+        <h1 className={`font-sans font-wide font-black text-[15vw] md:text-[9rem] leading-[0.82] tracking-tight ${shadow}`}>
+          MiYO
+        </h1>
+        <p className={`font-display uppercase text-2xl md:text-4xl tracking-wide mt-3 ${shadow}`}>
+          The cooler kind of a bar
+        </p>
+        <p className="mt-4 font-bold uppercase text-[11px] md:text-xs tracking-[0.3em] text-white/70">
+          Freestyle dessert bar · Bandra West, Mumbai
         </p>
       </motion.div>
 
-      {/* Beat B */}
-      <motion.div
-        style={{ opacity: opacityB, y: yB }}
-        className="absolute text-center flex flex-col items-center max-w-2xl"
-      >
-        <h2 className="text-4xl md:text-7xl font-bold tracking-tight mb-6">
-          Build Your Own <br /> Indulgence
+      {/* Beat B: no rules */}
+      <motion.div style={{ opacity: opacityB, y: yB }} className="absolute text-center flex flex-col items-center max-w-4xl">
+        <h2 className={`font-display uppercase text-6xl md:text-[8.5rem] leading-[0.9] tracking-wide ${shadow}`}>
+          No menu.
+          <br />
+          <span className="text-miyo-yellow">No rules.</span>
         </h2>
-        <p className="text-sm md:text-xl text-white/60 font-light tracking-wide max-w-md">
-          Fresh gelato. Brownies. Mochi. Cheesecake. You decide.
+        <p className="mt-6 text-base md:text-xl font-semibold text-white/85 max-w-md">
+          Grab a cup. Fill it your own way. Soft serve, brownies, cookie dough, sauces. Your call.
         </p>
       </motion.div>
 
-      {/* Beat C */}
-      <motion.div
-        style={{ opacity: opacityC, y: yC }}
-        className="absolute text-center flex flex-col items-center max-w-2xl"
-      >
-        <h2 className="text-4xl md:text-7xl font-bold tracking-tight mb-6">
-          Priced by You
+      {/* Beat C: weigh and pay */}
+      <motion.div style={{ opacity: opacityC, y: yC }} className="absolute text-center flex flex-col items-center max-w-4xl">
+        <h2 className={`font-sans font-wide font-black uppercase text-5xl md:text-8xl leading-[0.88] ${shadow}`}>
+          Weigh it.
+          <br />
+          Pay for it.
         </h2>
-        <p className="text-sm md:text-xl text-white/60 font-light tracking-wide">
-          Pay only for what you create.
+        <p className="mt-6 text-base md:text-xl font-semibold text-white/85 max-w-md">
+          No fixed prices. You pay by weight for exactly what&apos;s in your cup.
         </p>
+        <HandNote className="mt-3 text-miyo-pink text-2xl md:text-3xl rotate-[-2deg]">so go as crazy as you like</HandNote>
       </motion.div>
 
-      {/* Beat D */}
+      {/* Beat D: come in */}
       <motion.div
-        style={{ opacity: opacityD, y: yD }}
-        className="absolute text-center flex flex-col items-center max-w-2xl pointer-events-auto"
+        style={{ opacity: opacityD, y: yD, pointerEvents: pointerD }}
+        className="absolute text-center flex flex-col items-center max-w-4xl"
       >
-        <h2 className="text-5xl md:text-8xl font-bold tracking-tighter mb-6 bg-clip-text text-transparent bg-gradient-to-b from-white to-white/50">
-          Tonight Starts at Miyo
+        <h2 className={`font-display uppercase text-7xl md:text-[10rem] leading-[0.86] tracking-wide ${shadow}`}>
+          Go crazy.
+          <br />
+          <span className="neon neon-pink">Go MIYO.</span>
         </h2>
-        <p className="text-sm md:text-xl text-white/50 font-light tracking-widest uppercase mb-12">
-          Bandra • Late Nights • Endless Combinations
+        <p className="mt-6 font-bold uppercase text-[11px] md:text-sm tracking-[0.3em] text-white/75 mb-10">
+          Bandra West · Open 7 days · Late nights
         </p>
-        <button className="px-8 py-4 bg-white text-black text-sm uppercase tracking-[0.2em] font-semibold rounded-full hover:bg-white/90 transition-all shadow-[0_0_40px_rgba(255,255,255,0.2)]">
-          Start Creating
+        <button
+          onClick={() => goTo("build")}
+          className="px-8 py-4 bg-miyo-red text-white font-wide font-black uppercase text-sm tracking-[0.12em] rounded-full hover:bg-white hover:text-miyo-red transition-colors shadow-[0_0_40px_rgba(183,24,21,0.55)]"
+        >
+          Grab a cup ↓
         </button>
       </motion.div>
 

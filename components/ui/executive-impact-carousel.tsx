@@ -3,14 +3,15 @@
 import React, { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { HandNote, StepLabel, VISIT } from "@/components/miyo/ui";
 
 gsap.registerPlugin(ScrollTrigger);
 
 interface Product {
   id: string;
   title: string;
-  price: string;
-  oldPrice?: string;
+  /** Short label under the title, e.g. the kind of night it was */
+  tag: string;
   prodImg: string;
   modelImg: string;
 }
@@ -18,109 +19,109 @@ interface Product {
 const PRODUCTS: Product[] = [
   {
     id: "1",
-    title: "Midnight Chocolate Madness",
-    price: "$12.00",
-    prodImg: "https://images.unsplash.com/photo-1551024601-bec78aea704b?w=800&q=80",
-    modelImg: "https://images.unsplash.com/photo-1550617931-e17a7b70dce2?w=800&q=80",
+    title: "House Rave",
+    tag: "Rave night",
+    prodImg: "/instagram/vibe/house-rave.jpg",
+    modelImg: "/instagram/vibe/house-rave-2.jpg",
   },
   {
     id: "2",
-    title: "Berry Blast Sundae",
-    price: "$14.00",
-    prodImg: "https://images.unsplash.com/photo-1472555694391-399616d2b38e?w=800&q=80",
-    modelImg: "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?w=800&q=80",
+    title: "Friday Nights",
+    tag: "Bandra West",
+    prodImg: "/instagram/vibe/friday-nights.jpg",
+    modelImg: "/instagram/vibe/friday-nights-2.jpg",
   },
   {
     id: "3",
-    title: "Caramel Crunch Overload",
-    price: "$15.00",
-    prodImg: "https://images.unsplash.com/photo-1551024506-0bccd828d307?w=800&q=80",
-    modelImg: "https://images.unsplash.com/photo-1515037893149-de7f840978e2?w=800&q=80",
+    title: "Dessert Runs",
+    tag: "With the crew",
+    prodImg: "/instagram/vibe/dessert-runs.jpg",
+    modelImg: "/instagram/vibe/dessert-runs-2.jpg",
   },
   {
     id: "4",
-    title: "Matcha Symphony",
-    price: "$16.00",
-    prodImg: "https://images.unsplash.com/photo-1579954115563-e72bf1a814bd?w=800&q=80",
-    modelImg: "https://images.unsplash.com/photo-1505252870183-eceeafad76e0?w=800&q=80",
+    title: "6PM at a Dessert Bar",
+    tag: "Rave night",
+    prodImg: "/instagram/vibe/six-pm.jpg",
+    modelImg: "/instagram/vibe/six-pm-2.jpg",
   },
   {
     id: "5",
-    title: "Tropical Coconut Oasis",
-    price: "$13.00",
-    prodImg: "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=800&q=80",
-    modelImg: "https://images.unsplash.com/photo-1495147466023-ac5c588e2e94?w=800&q=80",
+    title: "Stay for the Drop",
+    tag: "House party",
+    prodImg: "/instagram/vibe/stay-for-the-drop.jpg",
+    modelImg: "/instagram/vibe/stay-for-the-drop-2.jpg",
   },
   {
     id: "6",
-    title: "Pistachio Dream",
-    price: "$15.00",
-    prodImg: "https://images.unsplash.com/photo-1464305795204-6f5bbfc7fb81?w=800&q=80",
-    modelImg: "https://images.unsplash.com/photo-1514849302-984523450e18?w=800&q=80",
+    title: "MIYOCHELLA",
+    tag: "Event night",
+    prodImg: "/instagram/vibe/miyochella.jpg",
+    modelImg: "/instagram/vibe/miyochella-2.jpg",
   },
   {
     id: "7",
-    title: "Strawberry Velvet",
-    price: "$14.00",
-    prodImg: "https://images.unsplash.com/photo-1472555694391-399616d2b38e?w=800&q=80",
-    modelImg: "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?w=800&q=80",
+    title: "Golden Hour Rave",
+    tag: "Rave night",
+    prodImg: "/instagram/vibe/golden-hour.jpg",
+    modelImg: "/instagram/vibe/golden-hour-2.jpg",
   },
   {
     id: "8",
-    title: "Espresso Infusion",
-    price: "$12.00",
-    prodImg: "https://images.unsplash.com/photo-1551024601-bec78aea704b?w=800&q=80",
-    modelImg: "https://images.unsplash.com/photo-1550617931-e17a7b70dce2?w=800&q=80",
+    title: "Loud & Sweet",
+    tag: "Nights out",
+    prodImg: "/instagram/vibe/loud-and-sweet.jpg",
+    modelImg: "/instagram/vibe/loud-and-sweet-2.jpg",
   },
   {
     id: "9",
-    title: "Vanilla Bean Classic",
-    price: "$10.00",
-    prodImg: "https://images.unsplash.com/photo-1551024506-0bccd828d307?w=800&q=80",
-    modelImg: "https://images.unsplash.com/photo-1515037893149-de7f840978e2?w=800&q=80",
+    title: "Good Company",
+    tag: "Regulars",
+    prodImg: "/instagram/vibe/good-company.jpg",
+    modelImg: "/instagram/vibe/good-company-2.jpg",
   },
   {
     id: "10",
-    title: "Dark Chocolate Lava",
-    price: "$16.00",
-    prodImg: "https://images.unsplash.com/photo-1579954115563-e72bf1a814bd?w=800&q=80",
-    modelImg: "https://images.unsplash.com/photo-1505252870183-eceeafad76e0?w=800&q=80",
+    title: "Scoop & Chill",
+    tag: "Bandra West",
+    prodImg: "/instagram/vibe/scoop-and-chill.jpg",
+    modelImg: "/instagram/vibe/scoop-and-chill-2.jpg",
   },
   {
     id: "11",
-    title: "Mango Tajin Float",
-    price: "$13.00",
-    prodImg: "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=800&q=80",
-    modelImg: "https://images.unsplash.com/photo-1495147466023-ac5c588e2e94?w=800&q=80",
+    title: "The Cooler Kind of Bar",
+    tag: "The bar",
+    prodImg: "/instagram/vibe/cooler-kind-of-bar.jpg",
+    modelImg: "/instagram/vibe/cooler-kind-of-bar-2.jpg",
   },
   {
     id: "12",
-    title: "Toffee Peanut Crunch",
-    price: "$15.00",
-    prodImg: "https://images.unsplash.com/photo-1464305795204-6f5bbfc7fb81?w=800&q=80",
-    modelImg: "https://images.unsplash.com/photo-1514849302-984523450e18?w=800&q=80",
+    title: "Build It Your Way",
+    tag: "At the bar",
+    prodImg: "/instagram/vibe/build-it.jpg",
+    modelImg: "/instagram/vibe/build-it-2.jpg",
   },
   {
     id: "13",
-    title: "Raspberry Rose",
-    price: "$14.00",
-    prodImg: "https://images.unsplash.com/photo-1472555694391-399616d2b38e?w=800&q=80",
-    modelImg: "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?w=800&q=80",
+    title: "Matcha Is Back",
+    tag: "Drop day",
+    prodImg: "/instagram/vibe/matcha-is-back.jpg",
+    modelImg: "/instagram/vibe/matcha-is-back-2.jpg",
   },
   {
     id: "14",
-    title: "Hazelnut Praline",
-    price: "$16.00",
-    prodImg: "https://images.unsplash.com/photo-1551024601-bec78aea704b?w=800&q=80",
-    modelImg: "https://images.unsplash.com/photo-1550617931-e17a7b70dce2?w=800&q=80",
+    title: "Real Reactions",
+    tag: "First-timers",
+    prodImg: "/instagram/vibe/real-reactions.jpg",
+    modelImg: "/instagram/vibe/real-reactions-2.jpg",
   },
   {
     id: "15",
-    title: "Cotton Candy Swirl",
-    price: "$12.00",
-    prodImg: "https://images.unsplash.com/photo-1551024506-0bccd828d307?w=800&q=80",
-    modelImg: "https://images.unsplash.com/photo-1515037893149-de7f840978e2?w=800&q=80",
-  }
+    title: "The MIYO Crew",
+    tag: "Team MIYO",
+    prodImg: "/instagram/vibe/miyo-crew.jpg",
+    modelImg: "/instagram/vibe/miyo-crew-2.jpg",
+  },
 ];
 
 // Split products into 3 chunks for the 3 columns
@@ -131,9 +132,8 @@ const COL_3_PRODUCTS = PRODUCTS.slice(10, 15);
 // CSS Styles for the 3-column alternating scroll gallery
 const styles = `
   .products-carousel {
-    background-color: #050505;
     color: #ffffff;
-    font-family: var(--font-inter), sans-serif;
+    font-family: var(--font-sans), sans-serif;
     margin: 0;
     overflow: hidden;
     position: relative;
@@ -220,7 +220,7 @@ const styles = `
     aspect-ratio: 0.75;
     width: 100%;
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     background: #0a0a0a;
     box-shadow: 0 4px 40px rgba(0, 0, 0, 0.6);
     display: flex;
@@ -259,6 +259,14 @@ const styles = `
     opacity: 1;
   }
 
+  .product-card__info::before {
+    content: "";
+    position: absolute;
+    inset: -4rem 0 -1.5rem;
+    z-index: -1;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent);
+  }
+
   .product-card__info {
     position: absolute;
     bottom: 1.5rem;
@@ -278,12 +286,29 @@ const styles = `
   }
 
   .product-card__title {
-    margin: 0 0 0.35rem;
-    font-weight: 600;
-    font-size: 1.1rem;
-    line-height: 1.3;
+    margin: 0 0 0.5rem;
+    font-family: var(--font-display), sans-serif;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    font-size: 1.9rem;
+    line-height: 0.95;
     color: #ffffff;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+  }
+
+  .product-card__price {
+    display: inline-block;
+    transform: rotate(-2deg);
+    background: #B71815;
+    color: #fff;
+    padding: 0.25rem 0.55rem;
+    font-weight: 800;
+    font-stretch: 125%;
+    font-size: 0.65rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-shadow: none;
   }
 
   .product-card__price-wrapper {
@@ -306,13 +331,15 @@ const styles = `
     transform: translateX(-50%) translateY(20px);
     z-index: 4;
     opacity: 0;
-    background: rgba(255, 255, 255, 0.95);
+    background: #ffffff;
     border: 1px solid #ffffff;
     padding: 0.75rem 1.5rem;
     text-transform: uppercase;
-    letter-spacing: 2px;
-    font-size: 0.75rem;
-    font-weight: 600;
+    letter-spacing: 1.5px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    font-stretch: 125%;
+    text-decoration: none;
     cursor: pointer;
     transition: all 0.4s ease;
     white-space: nowrap;
@@ -327,7 +354,8 @@ const styles = `
   }
 
   .product-card__btn:hover {
-    background: #050505;
+    background: #B71815;
+    border-color: #B71815;
     color: #ffffff;
   }
 
@@ -399,14 +427,21 @@ export default function ProductsCarousel() {
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: styles }} />
-      <section className="products-carousel py-16">
-        <div className="max-w-7xl mx-auto px-6 mb-12 text-center md:text-left">
-          <h3 className="text-4xl md:text-6xl font-bold tracking-tight text-white mb-4">
-            Inspiration Gallery
-          </h3>
-          <p className="text-white/60 text-lg md:text-xl font-light max-w-2xl">
-            A limitless collection of freestyle combinations built by creators just like you. Discover your next favorite craving.
-          </p>
+      <section id="vibe" className="products-carousel tile-grid pt-28 pb-20 md:pt-36 md:pb-28">
+        <div className="max-w-7xl mx-auto px-6 md:px-10 mb-14 md:mb-20 grid md:grid-cols-12 gap-8 items-end">
+          <div className="md:col-span-7">
+            <StepLabel n={4}>Find the vibe</StepLabel>
+            <h3 className="mt-6 font-display uppercase text-white text-6xl md:text-7xl lg:text-8xl xl:text-[8.5rem] leading-[0.86] tracking-wide">
+              Grab a <span className="neon neon-pink">table.</span>
+            </h3>
+          </div>
+          <div className="md:col-span-5 md:pb-3">
+            <HandNote className="block text-miyo-yellow text-2xl md:text-3xl -rotate-2 mb-3">music up, phones out</HandNote>
+            <p className="text-white/75 text-base md:text-lg leading-relaxed">
+              <strong className="text-white font-bold">Raves, Friday nights and dessert runs with the crew.</strong>{" "}
+              Straight from our Instagram, this is what a night at the cooler kind of a bar looks like.
+            </p>
+          </div>
         </div>
 
         <div ref={containerRef} className="col-scroll">
@@ -454,14 +489,13 @@ function ProductCard({ product }: { product: Product }) {
         <div className="product-card__info">
           <h3 className="product-card__title">{product.title}</h3>
           <div className="product-card__price-wrapper">
-            {product.oldPrice && (
-              <span className="product-card__price--old">{product.oldPrice}</span>
-            )}
-            <span className="product-card__price">{product.price}</span>
+            <span className="product-card__price">{product.tag}</span>
           </div>
         </div>
 
-        <button className="product-card__btn">Replicate This +</button>
+        <a className="product-card__btn" href={VISIT.instagram} target="_blank" rel="noopener noreferrer">
+          See more on Instagram ↗
+        </a>
       </div>
     </figure>
   );

@@ -4,71 +4,74 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import Image from 'next/image';
 
 const SQRT_5000 = Math.sqrt(5000);
 
+const initials = (name: string) =>
+  name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
+
+// Real 5-star Google reviews of MIYO Dessert Bar, Bandra West (quoted word for word; "…" marks a cut)
 const testimonials = [
   {
     tempId: 0,
-    testimonial: "My absolute favorite dessert spot. Every visit to Miyo is a highlight of my week.",
-    by: "Alex, Miyo Enthusiast",
-    imgSrc: "https://images.unsplash.com/photo-1599566150163-29194dcaad36?w=150&h=150&fit=crop"
+    testimonial: "Overall, a wonderful place with great desserts and an amazing vibe. Would definitely recommend visiting!",
+    by: "Shanaya Shah",
   },
   {
     tempId: 1,
-    testimonial: "The attention to flavor complexity is unmatched. Miyo has set a new bar for desserts.",
-    by: "Dan, Dessert Critic",
-    imgSrc: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&h=150&fit=crop"
+    testimonial: "This is the only bar you’ll ever find me at.",
+    by: "Ramsha Tausalkar",
   },
   {
     tempId: 2,
-    testimonial: "As a pastry chef, I'm rarely impressed, but Miyo's creations are pure technical perfection.",
-    by: "Stephanie, Pastry Chef",
-    imgSrc: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop"
+    testimonial: "The gelato is the real star—rich, creamy, and genuinely some of the best you’ll find.",
+    by: "Shubham Bansal",
   },
   {
     tempId: 3,
-    testimonial: "The aesthetic and the taste are in perfect harmony. Every shot is Instagram gold!",
-    by: "Marie, Food Blogger",
-    imgSrc: "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=150&h=150&fit=crop"
+    testimonial: "This dessert was an absolute treat for the taste buds!",
+    by: "Saloni Pawar",
   },
   {
     tempId: 4,
-    testimonial: "Miyo isn't just about food; it's a sensory journey. The design language is exquisite.",
-    by: "Andre, Flavor Architect",
-    imgSrc: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop"
+    testimonial: "It feels like you’re designing your perfect dessert instead of just ordering from a fixed menu, which makes the experience really fun and unique.",
+    by: "Reda Nafwa",
   },
   {
     tempId: 5,
-    testimonial: "Finally, a place that understands the science of sweetness. Simply addictive.",
-    by: "Jeremy, Professional Foodie",
-    imgSrc: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop"
+    testimonial: "This new ice cream bar is too good! I’ve already been there twice, and I can see this becoming one of my regular dessert spots.",
+    by: "Sneha Bachani Bajaj",
   },
   {
     tempId: 6,
-    testimonial: "The texture profiles are incredible. One bite and you're hooked on the Miyo magic.",
-    by: "Pam, Local Resident",
-    imgSrc: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&h=150&fit=crop"
+    testimonial: "OMG this is going to become my favourite dessert place…",
+    by: "Riya satra",
   },
   {
     tempId: 7,
-    testimonial: "Elegant, sophisticated, and absolutely delicious. Miyo is the future of fine desserts.",
-    by: "Daniel, Gastronomy Expert",
-    imgSrc: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop"
+    testimonial: "Absolutely worth every bite! The vibe was amazing, and the gelato was a solid 10/10.",
+    by: "Delna Mithaiwalla",
   },
   {
     tempId: 8,
-    testimonial: "It's just the best dessert experience. Period.",
-    by: "Fernando, Culinary Designer",
-    imgSrc: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&h=150&fit=crop"
+    testimonial: "The vibe, the place, the crowd, SO YOUNG, SO SLAY!",
+    by: "Disha Kurle",
   },
   {
     tempId: 9,
-    testimonial: "I discovered Miyo last year and haven't looked back. Perfection in every cup.",
-    by: "Andy, Regular Patron",
-    imgSrc: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&h=150&fit=crop"
-  }
+    testimonial: "What a vibe! Great gelato and even better topping!",
+    by: "Rohan Shah",
+  },
+  {
+    tempId: 10,
+    testimonial: "Love the Vibe of this place ! Thoughtfully curated and wonderful atmosphere.",
+    by: "Ujvala Vemparala",
+  },
+  {
+    tempId: 11,
+    testimonial: "Just tried Miyo Dessert Bar and it’s a total game‑changer!",
+    by: "ASHWIN BANGERA",
+  },
 ];
 
 interface TestimonialCardProps {
@@ -92,8 +95,8 @@ const TestimonialCard: React.FC<TestimonialCardProps> = ({
       className={cn(
         "absolute left-1/2 top-1/2 cursor-pointer border-2 p-8 transition-all duration-500 ease-in-out",
         isCenter 
-          ? "z-10 bg-primary text-primary-foreground border-primary" 
-          : "z-0 bg-card text-card-foreground border-border hover:border-primary/50"
+          ? "z-10 bg-white text-miyo-ink border-white"
+          : "z-0 bg-miyo-ink text-white border-white/15 hover:border-white/50"
       )}
       style={{
         width: cardSize,
@@ -105,11 +108,11 @@ const TestimonialCard: React.FC<TestimonialCardProps> = ({
           translateY(${isCenter ? -65 : position % 2 ? 15 : -15}px)
           rotate(${isCenter ? 0 : position % 2 ? 2.5 : -2.5}deg)
         `,
-        boxShadow: isCenter ? "0px 8px 0px 4px hsl(var(--border))" : "0px 0px 0px 0px transparent"
+        boxShadow: isCenter ? "0px 8px 0px 4px rgba(0,0,0,0.35)" : "0px 0px 0px 0px transparent"
       }}
     >
       <span
-        className="absolute block origin-top-right rotate-45 bg-border"
+        className={cn("absolute block origin-top-right rotate-45", isCenter ? "bg-black/10" : "bg-white/15")}
         style={{
           right: -2,
           top: 48,
@@ -117,28 +120,28 @@ const TestimonialCard: React.FC<TestimonialCardProps> = ({
           height: 2
         }}
       />
-      <div 
-        className="relative mb-4 h-14 w-12 bg-muted flex-shrink-0"
-        style={{ boxShadow: "3px 3px 0px hsl(var(--background))" }}
-      >
-        <Image
-          src={testimonial.imgSrc}
-          alt={`${testimonial.by.split(',')[0]}`}
-          className="object-cover object-top"
-          fill
-        />
+      <div className="mb-4 flex items-center gap-3">
+        {/* Initials instead of a photo: these are real reviewers, so no stand-in faces */}
+        <div
+          className="flex h-12 w-12 flex-shrink-0 items-center justify-center bg-miyo-red font-wide font-black text-base text-white"
+          style={{ boxShadow: "3px 3px 0px rgba(0,0,0,0.6)" }}
+          aria-hidden="true"
+        >
+          {initials(testimonial.by)}
+        </div>
+        <span className="text-[#fabb05] tracking-[0.15em] text-sm" aria-label="5 out of 5 stars">★★★★★</span>
       </div>
       <h3 className={cn(
-        "text-base sm:text-xl font-medium",
-        isCenter ? "text-primary-foreground" : "text-white"
+        "text-base sm:text-xl font-semibold leading-snug",
+        isCenter ? "text-miyo-ink" : "text-white"
       )}>
         &quot;{testimonial.testimonial}&quot;
       </h3>
       <p className={cn(
-        "absolute bottom-8 left-8 right-8 mt-2 text-sm italic",
-        isCenter ? "text-primary-foreground/80" : "text-muted-foreground"
+        "absolute bottom-7 left-8 right-8 mt-2 font-hand font-bold text-xl leading-none",
+        isCenter ? "text-miyo-ink/70" : "text-white/60"
       )}>
-        - {testimonial.by}
+        – {testimonial.by}, on Google
       </p>
     </div>
   );
@@ -179,7 +182,7 @@ export const StaggerTestimonials: React.FC = () => {
 
   return (
     <div
-      className="relative w-full overflow-hidden bg-black/50"
+      className="relative w-full overflow-hidden"
       style={{ height: 600 }}
     >
       {testimonialsList.map((testimonial, index) => {
@@ -201,7 +204,7 @@ export const StaggerTestimonials: React.FC = () => {
           onClick={() => handleMove(-1)}
           className={cn(
             "flex h-14 w-14 items-center justify-center text-2xl transition-colors",
-            "bg-background border-2 border-border hover:bg-white hover:text-black",
+            "bg-miyo-ink text-white border-2 border-white/20 hover:bg-white hover:text-miyo-red",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           )}
           aria-label="Previous testimonial"
@@ -212,7 +215,7 @@ export const StaggerTestimonials: React.FC = () => {
           onClick={() => handleMove(1)}
           className={cn(
             "flex h-14 w-14 items-center justify-center text-2xl transition-colors",
-            "bg-background border-2 border-border hover:bg-white hover:text-black",
+            "bg-miyo-ink text-white border-2 border-white/20 hover:bg-white hover:text-miyo-red",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           )}
           aria-label="Next testimonial"

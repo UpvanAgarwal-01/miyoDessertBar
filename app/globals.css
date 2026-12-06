@@ -26,12 +26,84 @@
 
 body {
   color: hsl(var(--foreground));
-  background: hsl(var(--background));
+  background: #0b0b0d;
   overflow-x: hidden;
   overscroll-behavior: none;
 }
 
+/* ---------- MIYO look ---------- */
 @layer utilities {
+  /* Archivo stretched wide, like "STRAWBERRY IS HERE" and "WHAT'S AT THE BAR" */
+  .font-wide {
+    font-stretch: 125%;
+  }
+  .font-narrow {
+    font-stretch: 75%;
+  }
+
+  /* The black tiles with white grout that run along MIYO's counter and floor */
+  .tile-grid {
+    background-color: #0b0b0d;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+    background-size: 46px 46px;
+    background-position: -1px -1px;
+  }
+
+  /* Graph paper, the backdrop of the founders' shoot and MIYO's poster drops */
+  .paper-grid {
+    background-color: #f6f4f0;
+    background-image:
+      linear-gradient(rgba(72, 152, 232, 0.16) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(72, 152, 232, 0.16) 1px, transparent 1px);
+    background-size: 34px 34px;
+    background-position: -1px -1px;
+  }
+
+  /* Neon tube lettering. Set --neon to an "r g b" triple to change the colour */
+  .neon {
+    --neon: 255 90 60;
+    color: rgb(255 238 230);
+    text-shadow:
+      0 0 2px rgb(var(--neon)),
+      0 0 8px rgb(var(--neon)),
+      0 0 18px rgb(var(--neon) / 0.85),
+      0 0 40px rgb(var(--neon) / 0.6),
+      0 0 80px rgb(var(--neon) / 0.35);
+  }
+  .neon-pink {
+    --neon: 240 72 200;
+  }
+  .neon-red {
+    --neon: 227 20 28;
+  }
+  .neon-blue {
+    --neon: 72 152 232;
+  }
+
+  .animate-neon-on {
+    animation: neon-on 1.6s steps(1, end) both;
+  }
+  @keyframes neon-on {
+    0% { opacity: 0.08; }
+    12% { opacity: 1; }
+    16% { opacity: 0.15; }
+    24% { opacity: 1; }
+    28% { opacity: 0.3; }
+    34%, 100% { opacity: 1; }
+  }
+  .animate-neon-hum {
+    animation: neon-hum 5s ease-in-out infinite;
+  }
+  @keyframes neon-hum {
+    0%, 100% { opacity: 1; }
+    46% { opacity: 1; }
+    48% { opacity: 0.72; }
+    50% { opacity: 1; }
+    92% { opacity: 0.9; }
+  }
+
   .text-balance {
     text-wrap: balance;
   }

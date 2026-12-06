@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import "./globals.css";
-
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+import { fontVariables } from "@/components/fonts";
+import SiteHeader from "@/components/miyo/SiteHeader";
 
 export const metadata: Metadata = {
-  title: "Miyo Dessert Bar | Dessert, Unscripted",
-  description: "Create what you crave. No rules. No limits. A freestyle, self-serve dessert experience in Bandra, Mumbai.",
+  title: "MIYO Dessert Bar | The cooler kind of a bar",
+  description:
+    "Grab a cup, fill it your own way, weigh and pay. MIYO is a freestyle, self-serve dessert bar in Bandra West, Mumbai. Go crazy. Go MIYO.",
 };
 
 export default function RootLayout({
@@ -16,7 +16,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
-      <body className={`${inter.variable} font-sans antialiased bg-black text-white`}>
+      <body className={`${fontVariables} font-sans antialiased bg-miyo-ink text-white`}>
+        <SiteHeader />
         {children}
       </body>
     </html>

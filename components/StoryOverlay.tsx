@@ -37,7 +37,7 @@ export default function StoryOverlay({ progress }: { progress: MotionValue<numbe
   const shadow = "[text-shadow:0_4px_30px_rgba(0,0,0,0.55)]";
 
   return (
-    <div className="absolute inset-0 pointer-events-none z-10 flex flex-col items-center justify-center p-6 md:p-8">
+    <div className="absolute inset-0 pointer-events-none z-10 hidden md:flex flex-col items-center justify-center p-6 md:p-8">
 
       {/* Scroll Indicator */}
       <motion.div

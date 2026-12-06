@@ -13,7 +13,7 @@ export default function Loader({ progress }: { progress: MotionValue<number> }) 
       initial={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.8, ease: "easeInOut" }}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center tile-grid text-white"
+      className="fixed inset-0 z-50 hidden md:flex flex-col items-center justify-center tile-grid text-white"
     >
       <div className="flex flex-col items-center gap-5 w-full max-w-xs px-6">
         <Image

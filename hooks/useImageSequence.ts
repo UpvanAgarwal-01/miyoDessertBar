@@ -8,6 +8,9 @@ export type FrameSequence = {
   subscribe: (onFrame: () => void) => () => void;
 };
 
+/** Screens narrower than Tailwind's `md` breakpoint get the still hero instead of the film */
+export const PHONE_QUERY = "(max-width: 767px)";
+
 // Requests in flight at once. Enough to keep the line busy without crowding out the rest of the page
 const CONCURRENCY = 6;
 // After the first frame, a pass takes every 8th frame (plus the last), so the film can be scrubbed
@@ -71,6 +74,12 @@ export function useImageSequence(frameCount: number, sequencePath: string, openi
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    // Phones get a still hero instead of the film, so there's nothing to load
+    if (window.matchMedia(PHONE_QUERY).matches) {
+      progress.set(1);
+      setReady(true);
+      return;
+    }
     let cancelled = false;
     const { order } = loadOrder(frameCount, opening);
     let next = 1; // order[0] is the first frame, loaded on its own below

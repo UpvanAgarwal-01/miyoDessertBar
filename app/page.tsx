@@ -5,6 +5,7 @@ import { AnimatePresence, useScroll } from "framer-motion";
 import Loader from "@/components/Loader";
 import ScrollCanvas from "@/components/ScrollCanvas";
 import StoryOverlay from "@/components/StoryOverlay";
+import MobileHero from "@/components/miyo/MobileHero";
 import FlavorCarousel from "@/components/FlavorCarousel";
 import ProductsCarousel from "@/components/ui/executive-impact-carousel";
 import { frameSrc, useImageSequence } from "@/hooks/useImageSequence";
@@ -60,12 +61,19 @@ export default function Home() {
         {!ready && <Loader progress={progress} />}
       </AnimatePresence>
 
-      {/* Outside the door: the film, then the four beats */}
-      <div ref={heroRef} className="relative w-full h-[400vh]">
+      {/* Outside the door: on larger screens the film and its four beats, scrolled through;
+          on phones one still screen of the logo over the cup, and the page scrolls on as normal */}
+      <div ref={heroRef} className="relative w-full h-[100svh] md:h-[400vh]">
         {/* Sticky container — canvas + text live together, scroll away together */}
-        <div className="sticky top-0 h-screen w-full overflow-hidden">
-          <ScrollCanvas sequence={sequence} poster={frameSrc(SEQUENCE_PATH, 0)} progress={heroProgress} />
+        <div className="sticky top-0 h-[100svh] md:h-screen w-full overflow-hidden">
+          <ScrollCanvas
+            sequence={sequence}
+            poster={frameSrc(SEQUENCE_PATH, 0)}
+            phonePoster={frameSrc(SEQUENCE_PATH, TOTAL_FRAMES - 1)}
+            progress={heroProgress}
+          />
           <StoryOverlay progress={heroProgress} />
+          <MobileHero />
         </div>
       </div>
 

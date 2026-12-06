@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion, useSpring, useTransform, type MotionValue } from "framer-motion";
 
 // Progress arrives as a motion value, so the bar and the count update without re-rendering anything
@@ -15,10 +16,15 @@ export default function Loader({ progress }: { progress: MotionValue<number> }) 
       className="fixed inset-0 z-50 flex flex-col items-center justify-center tile-grid text-white"
     >
       <div className="flex flex-col items-center gap-5 w-full max-w-xs px-6">
-        <div className="text-center">
-          <div className="font-sans font-wide font-black text-6xl leading-none tracking-tight">MiYO</div>
-          <div className="mt-2 font-bold uppercase text-[10px] tracking-[0.45em] text-white/60">Dessert bar</div>
-        </div>
+        <Image
+          src="/brand/miyo-logo-white.webp"
+          alt="MIYO Dessert Bar"
+          width={432}
+          height={215}
+          priority
+          unoptimized
+          className="w-52 h-auto"
+        />
 
         <div className="w-full h-[3px] bg-white/10 relative overflow-hidden rounded-full">
           <motion.div

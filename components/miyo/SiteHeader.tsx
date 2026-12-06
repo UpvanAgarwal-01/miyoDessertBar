@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -14,33 +14,22 @@ const LINKS = [
 
 export default function SiteHeader() {
   const pathname = usePathname();
-  // Once the page moves, give the bar a solid backing so it stays readable over any section
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   return (
     <header className="fixed top-0 inset-x-0 z-[45] pointer-events-none">
-      <div
-        className={cn(
-          "absolute inset-x-0 top-0 transition-all duration-500",
-          scrolled
-            ? "h-16 bg-miyo-ink/80 backdrop-blur-md border-b border-white/10"
-            : "h-24 bg-gradient-to-b from-black/70 via-black/30 to-transparent"
-        )}
-      />
+      {/* One solid bar everywhere, so the header looks the same over every section */}
+      <div className="absolute inset-x-0 top-0 h-16 bg-miyo-ink border-b border-white/10" />
       <nav className="relative flex items-center justify-between h-16 px-5 md:px-10">
-        <Link href="/" className="pointer-events-auto flex items-baseline gap-2 group" aria-label="MIYO Dessert Bar, home">
-          <span className="font-sans font-wide font-black text-2xl md:text-[28px] tracking-tight leading-none text-white">
-            MiYO
-          </span>
-          <span className="hidden sm:inline font-sans font-bold uppercase text-[9px] tracking-[0.35em] text-white/60 group-hover:text-miyo-pink transition-colors">
-            Dessert bar
-          </span>
+        <Link href="/" className="pointer-events-auto flex items-center" aria-label="MIYO Dessert Bar, home">
+          <Image
+            src="/brand/miyo-logo-white-sm.webp"
+            alt=""
+            width={288}
+            height={144}
+            priority
+            unoptimized
+            className="h-10 md:h-11 w-auto"
+          />
         </Link>
 
         <div className="pointer-events-auto flex items-center gap-4 md:gap-8">

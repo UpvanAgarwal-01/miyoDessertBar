@@ -38,7 +38,7 @@ export default function ContactPage() {
         {/* Where, when and how to reach us */}
         <div className="max-w-7xl mx-auto px-6 md:px-10 mt-12 md:mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
           <div className="flex flex-col bg-white text-miyo-ink p-6 md:p-7 shadow-[6px_6px_0_#B71815]">
-            <p className="font-bold uppercase text-[11px] tracking-[0.28em] text-miyo-ink/50">The bar</p>
+            <p className="font-bold uppercase text-[11px] tracking-[0.28em] text-miyo-ink/70">The bar</p>
             <p className="mt-3 font-display uppercase text-3xl leading-none tracking-wide">MIYO Dessert Bar</p>
             <p className="mt-3 text-sm leading-relaxed text-miyo-ink/70">{VISIT.address}</p>
             <a
@@ -52,7 +52,7 @@ export default function ContactPage() {
           </div>
 
           <div className="flex flex-col bg-white text-miyo-ink p-6 md:p-7 shadow-[6px_6px_0_#F048C8]">
-            <p className="font-bold uppercase text-[11px] tracking-[0.28em] text-miyo-ink/50">Open 7 days</p>
+            <p className="font-bold uppercase text-[11px] tracking-[0.28em] text-miyo-ink/70">Open 7 days</p>
             <ul className="mt-3 space-y-2.5">
               {VISIT.hours.map((h) => (
                 <li key={h.days} className="flex items-baseline justify-between gap-3">
@@ -65,7 +65,7 @@ export default function ContactPage() {
           </div>
 
           <div className="flex flex-col bg-white text-miyo-ink p-6 md:p-7 shadow-[6px_6px_0_#4898E8] md:col-span-2 lg:col-span-1">
-            <p className="font-bold uppercase text-[11px] tracking-[0.28em] text-miyo-ink/50">Say hi</p>
+            <p className="font-bold uppercase text-[11px] tracking-[0.28em] text-miyo-ink/70">Say hi</p>
             <a
               href={VISIT.instagram}
               target="_blank"
@@ -76,7 +76,7 @@ export default function ContactPage() {
             </a>
             <p className="mt-3 text-sm leading-relaxed text-miyo-ink/70">The fastest way to reach us, and where the new drops land first.</p>
             <div className="mt-auto pt-5">
-              <p className="font-bold uppercase text-[11px] tracking-[0.2em] text-miyo-ink/50">We&apos;re hiring</p>
+              <p className="font-bold uppercase text-[11px] tracking-[0.2em] text-miyo-ink/70">We&apos;re hiring</p>
               <a
                 href={`mailto:${VISIT.hiring}`}
                 className="mt-1 inline-block font-bold text-sm text-miyo-red underline underline-offset-4 break-all"
@@ -221,6 +221,7 @@ function InlineSelect({ options, value, onChange }: { options: string[]; value: 
   return (
     <span className="inline-block relative">
       <select
+        aria-label="What it's about"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className="appearance-none bg-miyo-yellow/20 hover:bg-miyo-yellow/30 focus:bg-miyo-yellow/40 border-none outline-none px-4 py-1 pr-10 rounded-lg text-white transition-all cursor-pointer"

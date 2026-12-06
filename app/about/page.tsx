@@ -23,6 +23,15 @@ function Reveal({ children, className, delay = 0 }: { children: ReactNode; class
   );
 }
 
+// For the hero: shows on first paint, without waiting for the page's JavaScript
+function HeroReveal({ children, className, delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
+  return (
+    <div className={cn(className, "animate-rise-in")} style={{ animationDelay: `${delay}s` }}>
+      {children}
+    </div>
+  );
+}
+
 // Where the numbers come from: MIYO's own one-year recap on Instagram
 const STATS = [
   { value: "60,000+", label: "customers served" },
@@ -136,7 +145,7 @@ export default function AboutPage() {
       {/* HERO: the crew */}
       <section className="relative tile-grid pt-28 md:pt-32 pb-20 md:pb-28">
         <div className="max-w-7xl mx-auto px-6 md:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-          <Reveal className="lg:col-span-6 order-2 lg:order-1">
+          <HeroReveal className="lg:col-span-6 order-2 lg:order-1">
             <Sticker>Our story</Sticker>
             <h1 className="mt-6 font-display uppercase text-[19vw] sm:text-8xl lg:text-[8.5rem] leading-[0.84] tracking-wide">
               We&apos;re the
@@ -148,9 +157,9 @@ export default function AboutPage() {
               dessert bar in Bandra West.
             </p>
             <HandNote className="block mt-5 text-miyo-yellow text-3xl -rotate-2">the cooler kind of a bar ✦</HandNote>
-          </Reveal>
+          </HeroReveal>
 
-          <Reveal className="lg:col-span-6 order-1 lg:order-2" delay={0.1}>
+          <HeroReveal className="lg:col-span-6 order-1 lg:order-2" delay={0.1}>
             <figure className="relative mx-auto max-w-[560px] bg-white p-3 pb-14 md:p-4 md:pb-16 rotate-2 shadow-[0_30px_80px_rgba(0,0,0,0.6)]">
               <span className="absolute -top-3 left-12 w-28 h-7 bg-miyo-yellow/80 -rotate-6" />
               <div className="relative aspect-[1080/1050] overflow-hidden bg-black">
@@ -167,7 +176,7 @@ export default function AboutPage() {
                 team MIYO ♥
               </figcaption>
             </figure>
-          </Reveal>
+          </HeroReveal>
         </div>
       </section>
 

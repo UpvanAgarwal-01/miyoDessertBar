@@ -7,7 +7,8 @@ import { Anton, Archivo, Caveat, Instrument_Serif } from "next/font/google";
 // - hand: the handwritten notes and carets ("You can weigh everything here…", "the ^dessert bar")
 export const display = Anton({ subsets: ["latin"], weight: "400", variable: "--font-display" });
 export const sans = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-sans" });
-export const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["italic"], variable: "--font-serif" });
-export const hand = Caveat({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-hand" });
+// The serif and handwritten faces are accents, so they load alongside the page instead of ahead of it
+export const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["italic"], variable: "--font-serif", preload: false });
+export const hand = Caveat({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-hand", preload: false });
 
 export const fontVariables = [display.variable, sans.variable, serif.variable, hand.variable].join(" ");

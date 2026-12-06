@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion, useMotionValue, useMotionValueEvent, useTransform, MotionValue } from "framer-motion";
 import { HandNote } from "@/components/miyo/ui";
 import { goTo } from "@/components/miyo/visit";
@@ -50,8 +51,16 @@ export default function StoryOverlay({ progress }: { progress: MotionValue<numbe
       {/* Beat A: the bar */}
       <motion.div style={{ opacity: opacityA, y: yA }} className="absolute text-center flex flex-col items-center max-w-4xl">
         <HandNote className="text-miyo-pink text-3xl md:text-4xl -rotate-3 mb-1">welcome to</HandNote>
-        <h1 className={`font-sans font-wide font-black text-[15vw] md:text-[9rem] leading-[0.82] tracking-tight ${shadow}`}>
-          MiYO
+        <h1>
+          <Image
+            src="/brand/miyo-wordmark-white.webp"
+            alt="MIYO"
+            width={900}
+            height={399}
+            loading="eager"
+            unoptimized
+            className="w-[62vw] md:w-[26rem] h-auto drop-shadow-[0_4px_30px_rgba(0,0,0,0.55)]"
+          />
         </h1>
         <p className={`font-display uppercase text-2xl md:text-4xl tracking-wide mt-3 ${shadow}`}>
           The cooler kind of a bar

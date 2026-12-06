@@ -440,6 +440,9 @@ class Media {
   }
 }
 
+// How long building the wall may hold up a single frame
+const BUILD_BUDGET_MS = 6;
+
 class App {
   container: HTMLElement;
   scrollSpeed: number;
@@ -458,6 +461,7 @@ class App {
   viewport!: { width: number; height: number };
   raf!: number;
   running: boolean = false;
+  buildRaf: number = 0;
   visibility?: IntersectionObserver;
   boundOnResize!: () => void;
   boundOnWheel!: (e: WheelEvent) => void;
@@ -492,14 +496,20 @@ class App {
 
     autoBind(this);
 
-    this.createRenderer();
-    this.createCamera();
-    this.createScene();
-    this.onResize();
-    this.createGeometry();
-    this.createMedias(items, bend, textColor, borderRadius, font);
-    this.addEventListeners();
-    this.watchVisibility();
+    // Set up in later frames rather than inside the React update that mounts the wall:
+    // first the WebGL context, then the cards a few at a time
+    this.buildRaf = window.requestAnimationFrame(() => {
+      this.createRenderer();
+      this.createCamera();
+      this.createScene();
+      this.onResize();
+      this.createGeometry();
+      this.addEventListeners();
+      this.watchVisibility();
+      this.buildRaf = window.requestAnimationFrame(() =>
+        this.createMedias(items, bend, textColor, borderRadius, font),
+      );
+    });
   }
 
   // Only animate while the wall is on (or just about on) screen. Off screen it costs nothing
@@ -571,28 +581,49 @@ class App {
 
     const galleryItems = items && items.length > 0 ? items : defaultItems;
     this.mediasImages = [...galleryItems, ...galleryItems]; // Duplicate for seamless loop
-    this.medias = this.mediasImages.map((data, index) => {
-      return new Media({
-        geometry: this.planeGeometry,
-        gl: this.gl,
-        image: data.image,
-        index,
-        length: this.mediasImages.length,
-        renderer: this.renderer,
-        scene: this.scene,
-        screen: this.screen,
-        text: data.text,
-        viewport: this.viewport,
-        bend,
-        textColor,
-        borderRadius,
-        font,
-      });
-    });
+    this.medias = [];
+
+    // Each card compiles two shader programs and paints its caption, which adds up to a long stall if all
+    // 30 are built in one go. Build them a few milliseconds at a time instead, one batch per frame
+    const build = (from: number) => {
+      const started = performance.now();
+      let index = from;
+      while (index < this.mediasImages.length && performance.now() - started < BUILD_BUDGET_MS) {
+        const data = this.mediasImages[index];
+        this.medias.push(
+          new Media({
+            geometry: this.planeGeometry,
+            gl: this.gl,
+            image: data.image,
+            index,
+            length: this.mediasImages.length,
+            renderer: this.renderer,
+            scene: this.scene,
+            screen: this.screen,
+            text: data.text,
+            viewport: this.viewport,
+            bend,
+            textColor,
+            borderRadius,
+            font,
+          }),
+        );
+        index++;
+      }
+      if (index < this.mediasImages.length) {
+        this.buildRaf = window.requestAnimationFrame(() => build(index));
+      }
+    };
+    build(0);
   }
 
   onTouchDown(e: MouseEvent | TouchEvent) {
     this.isDown = true;
+    // Follow the pointer across the page only while a drag is under way
+    window.addEventListener("mousemove", this.boundOnTouchMove);
+    window.addEventListener("mouseup", this.boundOnTouchUp);
+    window.addEventListener("touchmove", this.boundOnTouchMove, { passive: true });
+    window.addEventListener("touchend", this.boundOnTouchUp);
     (this.scroll as any).position = this.scroll.current;
     this.start = "touches" in e ? e.touches[0].clientX : e.clientX;
   }
@@ -606,6 +637,7 @@ class App {
 
   onTouchUp() {
     this.isDown = false;
+    this.stopFollowingPointer();
     this.onCheck();
   }
 
@@ -668,28 +700,29 @@ class App {
     this.boundOnTouchUp = this.onTouchUp;
 
     window.addEventListener("resize", this.boundOnResize);
-    window.addEventListener("mousewheel", this.boundOnWheel as any);
-    window.addEventListener("wheel", this.boundOnWheel);
+    window.addEventListener("mousewheel", this.boundOnWheel as any, { passive: true });
+    window.addEventListener("wheel", this.boundOnWheel, { passive: true });
     this.container.addEventListener("mousedown", this.boundOnTouchDown);
-    window.addEventListener("mousemove", this.boundOnTouchMove);
-    window.addEventListener("mouseup", this.boundOnTouchUp);
-    this.container.addEventListener("touchstart", this.boundOnTouchDown);
-    window.addEventListener("touchmove", this.boundOnTouchMove);
-    window.addEventListener("touchend", this.boundOnTouchUp);
+    this.container.addEventListener("touchstart", this.boundOnTouchDown, { passive: true });
+  }
+
+  stopFollowingPointer() {
+    window.removeEventListener("mousemove", this.boundOnTouchMove);
+    window.removeEventListener("mouseup", this.boundOnTouchUp);
+    window.removeEventListener("touchmove", this.boundOnTouchMove);
+    window.removeEventListener("touchend", this.boundOnTouchUp);
   }
 
   destroy() {
     this.pause();
+    window.cancelAnimationFrame(this.buildRaf);
     this.visibility?.disconnect();
     window.removeEventListener("resize", this.boundOnResize);
     window.removeEventListener("mousewheel", this.boundOnWheel as any);
     window.removeEventListener("wheel", this.boundOnWheel);
     this.container.removeEventListener("mousedown", this.boundOnTouchDown);
-    window.removeEventListener("mousemove", this.boundOnTouchMove);
-    window.removeEventListener("mouseup", this.boundOnTouchUp);
     this.container.removeEventListener("touchstart", this.boundOnTouchDown);
-    window.removeEventListener("touchmove", this.boundOnTouchMove);
-    window.removeEventListener("touchend", this.boundOnTouchUp);
+    this.stopFollowingPointer();
 
     if (this.renderer && this.renderer.gl && this.renderer.gl.canvas.parentNode) {
       this.renderer.gl.canvas.parentNode.removeChild(this.renderer.gl.canvas);

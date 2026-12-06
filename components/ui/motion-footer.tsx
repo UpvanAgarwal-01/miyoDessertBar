@@ -50,6 +50,12 @@ const STYLES = `
   animation: footer-heartbeat 2s cubic-bezier(0.25, 1, 0.5, 1) infinite;
 }
 
+/* The footer sits behind the whole page, so hold its glow and heartbeat still until it's being revealed */
+.cinematic-footer-wrapper[data-offscreen] .animate-footer-breathe,
+.cinematic-footer-wrapper[data-offscreen] .animate-footer-heartbeat {
+  animation-play-state: paused;
+}
+
 .footer-bg-grid {
   background-size: 60px 60px;
   background-image: 
@@ -174,6 +180,17 @@ const MagneticButton = React.forwardRef<HTMLElement, MagneticButtonProps>(
 MagneticButton.displayName = "MagneticButton";
 
 export function CinematicFooter() {
+  const revealRef = useRef<HTMLDivElement>(null);
+  const [onScreen, setOnScreen] = React.useState(false);
+
+  useEffect(() => {
+    const el = revealRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -187,10 +204,14 @@ export function CinematicFooter() {
       <style dangerouslySetInnerHTML={{ __html: STYLES }} />
 
       <div
+        ref={revealRef}
         className="relative h-screen w-full"
         style={{ clipPath: "polygon(0% 0, 100% 0%, 100% 100%, 0 100%)" }}
       >
-        <footer className="fixed bottom-0 left-0 flex h-screen w-full flex-col justify-between overflow-hidden bg-background text-foreground cinematic-footer-wrapper">
+        <footer
+          data-offscreen={onScreen ? undefined : ""}
+          className="fixed bottom-0 left-0 flex h-screen w-full flex-col justify-between overflow-hidden bg-background text-foreground cinematic-footer-wrapper"
+        >
 
           <div className="footer-aurora absolute left-1/2 top-1/2 h-[60vh] w-[80vw] -translate-x-1/2 -translate-y-1/2 animate-footer-breathe rounded-[50%] blur-[80px] pointer-events-none z-0" />
           <div className="footer-bg-grid absolute inset-0 z-0 pointer-events-none" />
@@ -260,6 +281,7 @@ export function CinematicFooter() {
             <MagneticButton
               as="button"
               onClick={scrollToTop}
+              aria-label="Back to top"
               className="hidden md:flex w-11 h-11 rounded-full footer-glass-pill items-center justify-center text-muted-foreground hover:text-foreground group order-3 border-border/20"
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 transform group-hover:-translate-y-1.5 transition-transform duration-300"><path d="m18 15-6-6-6 6"/></svg>

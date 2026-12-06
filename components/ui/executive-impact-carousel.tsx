@@ -3,6 +3,7 @@
 import React, { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Image from "next/image";
 import { HandNote, StepLabel, VISIT } from "@/components/miyo/ui";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -477,14 +478,16 @@ export default function ProductsCarousel() {
   );
 }
 
+// Three columns across 90vw (capped at 1400px) on desktop, one 90vw column on phones
+const CARD_SIZES = "(max-width: 768px) 90vw, min(30vw, 460px)";
+
 function ProductCard({ product }: { product: Product }) {
   return (
     <figure className="product-card">
       <div className="col-scroll__img-wrapper">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="product-img" src={product.prodImg} alt={product.title} loading="lazy" decoding="async" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="model-img" src={product.modelImg} alt={`Variation of ${product.title}`} loading="lazy" decoding="async" />
+        {/* Served resized and as WebP/AVIF, loaded as the card comes near */}
+        <Image className="product-img" src={product.prodImg} alt={product.title} fill sizes={CARD_SIZES} />
+        <Image className="model-img" src={product.modelImg} alt={`Variation of ${product.title}`} fill sizes={CARD_SIZES} />
         
         <div className="product-card__info">
           <h3 className="product-card__title">{product.title}</h3>

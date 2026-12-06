@@ -20,21 +20,21 @@ const SEQUENCE_PATH = "/sequence-1";
 
 // Real MIYO bowls built by guests, from @miyodessertbar on Instagram
 const galleryItems: GalleryItem[] = [
-  { image: "/instagram/creations/strawberry-overload.jpg", text: "Strawberry Overload" },
-  { image: "/instagram/creations/dubai-matilda.jpg", text: "Dubai Matilda" },
-  { image: "/instagram/creations/mango-sticky-rice.jpg", text: "Mango Sticky Rice" },
-  { image: "/instagram/creations/biscoff.jpg", text: "Biscoff MIYO" },
-  { image: "/instagram/creations/glitter-sauce.jpg", text: "Glitter Sauce" },
-  { image: "/instagram/creations/molten-brownie.jpg", text: "Molten Brownie" },
-  { image: "/instagram/creations/raspberry-sorbet.jpg", text: "Raspberry Sorbet" },
-  { image: "/instagram/creations/strawberry-kunafa.jpg", text: "Strawberry Kunafa" },
-  { image: "/instagram/creations/tiramisu.jpg", text: "Tiramisu MIYO" },
-  { image: "/instagram/creations/birthday.jpg", text: "Birthday MIYO" },
-  { image: "/instagram/creations/valentines-bowl.jpg", text: "Valentine's Bowl" },
-  { image: "/instagram/creations/dubai-kunafa.jpg", text: "Dubai Chocolate Kunafa" },
-  { image: "/instagram/creations/belgian-chocolate.jpg", text: "Belgian Chocolate" },
-  { image: "/instagram/creations/cookie-dough.jpg", text: "Cookie Dough Swirl" },
-  { image: "/instagram/creations/cookie-fior-di-latte.jpg", text: "Cookie & Fior di Latte" },
+  { image: "/instagram/creations/strawberry-overload.webp", text: "Strawberry Overload" },
+  { image: "/instagram/creations/dubai-matilda.webp", text: "Dubai Matilda" },
+  { image: "/instagram/creations/mango-sticky-rice.webp", text: "Mango Sticky Rice" },
+  { image: "/instagram/creations/biscoff.webp", text: "Biscoff MIYO" },
+  { image: "/instagram/creations/glitter-sauce.webp", text: "Glitter Sauce" },
+  { image: "/instagram/creations/molten-brownie.webp", text: "Molten Brownie" },
+  { image: "/instagram/creations/raspberry-sorbet.webp", text: "Raspberry Sorbet" },
+  { image: "/instagram/creations/strawberry-kunafa.webp", text: "Strawberry Kunafa" },
+  { image: "/instagram/creations/tiramisu.webp", text: "Tiramisu MIYO" },
+  { image: "/instagram/creations/birthday.webp", text: "Birthday MIYO" },
+  { image: "/instagram/creations/valentines-bowl.webp", text: "Valentine's Bowl" },
+  { image: "/instagram/creations/dubai-kunafa.webp", text: "Dubai Chocolate Kunafa" },
+  { image: "/instagram/creations/belgian-chocolate.webp", text: "Belgian Chocolate" },
+  { image: "/instagram/creations/cookie-dough.webp", text: "Cookie Dough Swirl" },
+  { image: "/instagram/creations/cookie-fior-di-latte.webp", text: "Cookie & Fior di Latte" },
 ];
 
 // The homepage is a visit to the store, in the order you'd do it in person:

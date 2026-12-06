@@ -1,8 +1,12 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useSpring, useTransform, type MotionValue } from "framer-motion";
 
-export default function Loader({ progress }: { progress: number }) {
+// Progress arrives as a motion value, so the bar and the count update without re-rendering anything
+export default function Loader({ progress }: { progress: MotionValue<number> }) {
+  const bar = useSpring(progress, { stiffness: 300, damping: 40 });
+  const percent = useTransform(progress, (p) => `${String(Math.round(p * 100)).padStart(3, "0")}%`);
+
   return (
     <motion.div
       initial={{ opacity: 1 }}
@@ -18,16 +22,14 @@ export default function Loader({ progress }: { progress: number }) {
 
         <div className="w-full h-[3px] bg-white/10 relative overflow-hidden rounded-full">
           <motion.div
-            className="absolute left-0 top-0 h-full bg-miyo-red"
-            initial={{ width: 0 }}
-            animate={{ width: `${progress}%` }}
-            transition={{ ease: "easeOut", duration: 0.1 }}
+            className="absolute inset-0 origin-left bg-miyo-red"
+            style={{ scaleX: bar }}
           />
         </div>
 
         <div className="flex w-full items-center justify-between">
           <span className="font-hand font-bold text-xl text-miyo-pink">opening the doors…</span>
-          <span className="font-mono text-xs tracking-widest text-white/50">{progress.toString().padStart(3, "0")}%</span>
+          <motion.span className="font-mono text-xs tracking-widest text-white/50">{percent}</motion.span>
         </div>
       </div>
     </motion.div>

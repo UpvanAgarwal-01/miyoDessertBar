@@ -457,6 +457,8 @@ class App {
   screen!: { width: number; height: number };
   viewport!: { width: number; height: number };
   raf!: number;
+  running: boolean = false;
+  visibility?: IntersectionObserver;
   boundOnResize!: () => void;
   boundOnWheel!: (e: WheelEvent) => void;
   boundOnTouchDown!: (e: MouseEvent | TouchEvent) => void;
@@ -496,8 +498,28 @@ class App {
     this.onResize();
     this.createGeometry();
     this.createMedias(items, bend, textColor, borderRadius, font);
-    this.update();
     this.addEventListeners();
+    this.watchVisibility();
+  }
+
+  // Only animate while the wall is on (or just about on) screen. Off screen it costs nothing
+  watchVisibility() {
+    this.visibility = new IntersectionObserver(
+      ([entry]) => (entry.isIntersecting ? this.play() : this.pause()),
+      { rootMargin: "200px 0px" },
+    );
+    this.visibility.observe(this.container);
+  }
+
+  play() {
+    if (this.running) return;
+    this.running = true;
+    this.raf = window.requestAnimationFrame(this.update);
+  }
+
+  pause() {
+    this.running = false;
+    window.cancelAnimationFrame(this.raf);
   }
 
   createRenderer() {
@@ -588,6 +610,8 @@ class App {
   }
 
   onWheel(e: WheelEvent) {
+    // Page scrolling elsewhere shouldn't wind the wall up while it's paused off screen
+    if (!this.running) return;
     const delta = e.deltaY || (e as any).wheelDelta || e.detail;
     this.scroll.target += (delta > 0 ? this.scrollSpeed : -this.scrollSpeed) * 0.2;
     this.onCheckDebounce();
@@ -633,7 +657,7 @@ class App {
     }
     this.renderer.render({ scene: this.scene, camera: this.camera });
     this.scroll.last = this.scroll.current;
-    this.raf = window.requestAnimationFrame(this.update);
+    if (this.running) this.raf = window.requestAnimationFrame(this.update);
   }
 
   addEventListeners() {
@@ -655,7 +679,8 @@ class App {
   }
 
   destroy() {
-    window.cancelAnimationFrame(this.raf);
+    this.pause();
+    this.visibility?.disconnect();
     window.removeEventListener("resize", this.boundOnResize);
     window.removeEventListener("mousewheel", this.boundOnWheel as any);
     window.removeEventListener("wheel", this.boundOnWheel);

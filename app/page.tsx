@@ -40,13 +40,13 @@ const galleryItems: GalleryItem[] = [
 // The homepage is a visit to the store, in the order you'd do it in person:
 // grab a cup, load it with toppings, post it on the wall, find the vibe, leave a review, head out.
 export default function Home() {
-  const { images, progress, isLoaded } = useImageSequence(TOTAL_FRAMES, SEQUENCE_PATH);
+  const { sequence, progress, ready } = useImageSequence(TOTAL_FRAMES, SEQUENCE_PATH);
   const heroRef = useRef<HTMLDivElement>(null);
 
   // To avoid scroll jumping right when loaded
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [isLoaded]);
+  }, [ready]);
 
   // Track the scroll progression specifically for the Hero section (which is 400vh)
   // "end end" means progress goes 0→1 across the full 400vh container
@@ -60,7 +60,7 @@ export default function Home() {
       <main className="relative bg-miyo-ink w-full min-h-screen selection:bg-miyo-pink/40">
 
         <AnimatePresence>
-          {!isLoaded && <Loader progress={progress} />}
+          {!ready && <Loader progress={progress} />}
         </AnimatePresence>
 
         <JourneyTimeline />
@@ -69,7 +69,7 @@ export default function Home() {
         <div ref={heroRef} className="relative w-full h-[400vh]">
           {/* Sticky container — canvas + text live together, scroll away together */}
           <div className="sticky top-0 h-screen w-full overflow-hidden">
-            <ScrollCanvas images={images} progress={heroProgress} />
+            <ScrollCanvas sequence={sequence} progress={heroProgress} />
             <StoryOverlay progress={heroProgress} />
           </div>
         </div>

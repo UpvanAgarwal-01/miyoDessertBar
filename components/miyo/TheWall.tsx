@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
@@ -61,6 +61,8 @@ export default function TheWall({ items }: { items: GalleryItem[] }) {
   const [by, setBy] = useState("");
   const [lastPinned, setLastPinned] = useState<string | null>(null);
   const [fontReady, setFontReady] = useState(false);
+  const galleryRef = useRef<HTMLDivElement>(null);
+  const [nearGallery, setNearGallery] = useState(false);
 
   useEffect(() => setPins(readPins()), []);
 
@@ -72,6 +74,24 @@ export default function TheWall({ items }: { items: GalleryItem[] }) {
       .catch(() => undefined)
       .finally(() => live && setFontReady(true));
     return () => { live = false; };
+  }, []);
+
+  // Build the WebGL wall and fetch its 15 photos only once the visitor is about a screen and a half away,
+  // instead of while the hero is still loading
+  useEffect(() => {
+    const el = galleryRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setNearGallery(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "150% 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
   const save = (next: Pin[]) => {
@@ -275,8 +295,8 @@ export default function TheWall({ items }: { items: GalleryItem[] }) {
           </div>
           <HandNote className="text-miyo-pink text-2xl md:text-3xl -rotate-2">drag to scroll the wall →</HandNote>
         </div>
-        <div className="relative h-[520px] md:h-[600px] w-full">
-          {fontReady && (
+        <div ref={galleryRef} className="relative h-[520px] md:h-[600px] w-full">
+          {fontReady && nearGallery && (
             <CircularGallery items={items} bend={3} borderRadius={0.05} scrollEase={0.03} fontClassName="font-display font-normal" />
           )}
         </div>

@@ -3,19 +3,20 @@
 import { useRef, useEffect } from "react";
 import { useScroll, useSpring, MotionValue } from "framer-motion";
 import { drawImageOnCanvas } from "@/utils/canvasDraw";
+import type { FrameSequence } from "@/hooks/useImageSequence";
 
 interface ScrollCanvasProps {
-  images: HTMLImageElement[];
+  sequence: FrameSequence;
   progress?: MotionValue<number>;
 }
 
-export default function ScrollCanvas({ images, progress }: ScrollCanvasProps) {
+export default function ScrollCanvas({ sequence, progress }: ScrollCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   // Fallback to global scroll if no scoped progress provided
   const { scrollYProgress: globalScroll } = useScroll();
   const scrollSource = progress || globalScroll;
-  
+
   // Smooth the scroll progress to avoid jitteriness
   const smoothProgress = useSpring(scrollSource, {
     stiffness: 100,
@@ -25,10 +26,39 @@ export default function ScrollCanvas({ images, progress }: ScrollCanvasProps) {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || images.length === 0) return;
+    if (!canvas) return;
 
     const context = canvas.getContext("2d");
     if (!context) return;
+
+    const { frames } = sequence;
+    let drawn: HTMLImageElement | null = null;
+    let raf = 0;
+
+    // The closest frame that has arrived, so the film never goes blank while the rest load
+    const nearestFrame = (target: number) => {
+      for (let d = 0; d < frames.length; d++) {
+        const frame = frames[target - d] ?? frames[target + d];
+        if (frame) return frame;
+      }
+      return null;
+    };
+
+    const draw = () => {
+      raf = 0;
+      const target = Math.floor(smoothProgress.get() * (frames.length - 1));
+      const frame = nearestFrame(target);
+      if (frame && frame !== drawn) {
+        drawImageOnCanvas(context, frame);
+        drawn = frame;
+      }
+    };
+
+    // Paint at most once per screen refresh, and only when the scroll moved or a new frame arrived.
+    // Once the scroll settles, the canvas does no work at all
+    const scheduleDraw = () => {
+      if (!raf) raf = requestAnimationFrame(draw);
+    };
 
     // Handle Resize
     const handleResize = () => {
@@ -36,41 +66,26 @@ export default function ScrollCanvas({ images, progress }: ScrollCanvasProps) {
       // Set the CSS Display Size
       canvas.style.width = `${window.innerWidth}px`;
       canvas.style.height = `${window.innerHeight}px`;
-      
-      // Set the internal canvas resolution
+
+      // Set the internal canvas resolution (this also clears it, so repaint straight away)
       canvas.width = window.innerWidth * dpr;
       canvas.height = window.innerHeight * dpr;
-
-      // Draw the first image or current frame immediately to avoid blank flash
-      const frameIndex = Math.floor(smoothProgress.get() * (images.length - 1));
-      if (images[frameIndex]) {
-        drawImageOnCanvas(context, images[frameIndex]);
-      }
+      drawn = null;
+      draw();
     };
     handleResize();
     window.addEventListener("resize", handleResize);
 
-    let animationFrameId: number;
-
-    const render = () => {
-      const progress = smoothProgress.get();
-      const frameIndex = Math.floor(progress * (images.length - 1));
-
-      const img = images[frameIndex];
-      if (img) {
-        drawImageOnCanvas(context, img);
-      }
-
-      animationFrameId = requestAnimationFrame(render);
-    };
-
-    render();
+    const stopFollowingScroll = smoothProgress.on("change", scheduleDraw);
+    const stopFollowingFrames = sequence.subscribe(scheduleDraw);
 
     return () => {
       window.removeEventListener("resize", handleResize);
-      cancelAnimationFrame(animationFrameId);
+      stopFollowingScroll();
+      stopFollowingFrames();
+      cancelAnimationFrame(raf);
     };
-  }, [images, smoothProgress]);
+  }, [sequence, smoothProgress]);
 
   return (
     <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#050505]">

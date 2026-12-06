@@ -482,9 +482,9 @@ function ProductCard({ product }: { product: Product }) {
     <figure className="product-card">
       <div className="col-scroll__img-wrapper">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="product-img" src={product.prodImg} alt={product.title} />
+        <img className="product-img" src={product.prodImg} alt={product.title} loading="lazy" decoding="async" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="model-img" src={product.modelImg} alt={`Variation of ${product.title}`} />
+        <img className="model-img" src={product.modelImg} alt={`Variation of ${product.title}`} loading="lazy" decoding="async" />
         
         <div className="product-card__info">
           <h3 className="product-card__title">{product.title}</h3>

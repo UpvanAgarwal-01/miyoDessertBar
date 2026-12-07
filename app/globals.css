@@ -139,3 +139,208 @@ body {
     50% { opacity: 0.8; transform: scale(1.05); }
   }
 }
+
+/* ---------- MIYO cursor (components/miyo/CustomCursor.tsx) ----------
+   The swirl from MIYO's round wall sign follows the mouse; over links and the wall it grows into
+   the whole badge. "difference" keeps it visible on both the black tiles and the graph paper. */
+html.custom-cursor,
+html.custom-cursor * {
+  cursor: none !important;
+}
+html.custom-cursor :is(input, textarea, [contenteditable="true"]) {
+  cursor: text !important;
+}
+
+.miyo-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 9999;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  transition: opacity 0.2s ease;
+}
+.miyo-cursor[data-hidden],
+.miyo-cursor[data-state="text"] {
+  opacity: 0;
+}
+.miyo-cursor__dot,
+.miyo-cursor__ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+.miyo-cursor img {
+  display: block;
+  max-width: none;
+  user-select: none;
+}
+.miyo-cursor__dot img {
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  animation: miyo-cursor-spin 6s linear infinite;
+  transition: scale 0.25s ease, opacity 0.2s ease;
+}
+.miyo-cursor__ring img {
+  width: 84px;
+  height: 84px;
+  margin: -42px 0 0 -42px;
+  scale: 0.25;
+  opacity: 0;
+  animation: miyo-cursor-spin 10s linear infinite paused;
+  transition: scale 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+.miyo-cursor:is([data-state="link"], [data-state="drag"]) .miyo-cursor__ring img {
+  scale: 1;
+  opacity: 1;
+  animation-play-state: running;
+}
+.miyo-cursor:is([data-state="link"], [data-state="drag"]) .miyo-cursor__dot img {
+  scale: 0.4;
+  opacity: 0;
+}
+.miyo-cursor[data-state="drag"] .miyo-cursor__ring img {
+  scale: 1.2;
+}
+.miyo-cursor[data-pressed] .miyo-cursor__ring img {
+  scale: 0.85;
+  animation-duration: 2.5s;
+}
+.miyo-cursor[data-pressed] .miyo-cursor__dot img {
+  scale: 0.7;
+}
+
+/* Little arrows either side of the badge while it's over the draggable wall */
+.miyo-cursor__arrows {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 150px;
+  margin: -0.62em 0 0 -75px;
+  display: flex;
+  justify-content: space-between;
+  color: #fff;
+  font: 700 28px/1 var(--font-sans, sans-serif);
+  opacity: 0;
+  scale: 0.7;
+  transition: opacity 0.25s ease, scale 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.miyo-cursor[data-state="drag"] .miyo-cursor__arrows {
+  opacity: 1;
+  scale: 1;
+}
+.miyo-cursor[data-state="drag"][data-pressed] .miyo-cursor__arrows {
+  scale: 0.85;
+}
+
+@keyframes miyo-cursor-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .miyo-cursor img {
+    animation: none !important;
+  }
+}
+
+/* ---------- "LOOK MOM I MADE IT!" ring light (components/miyo/RingLight.tsx) ----------
+   The rings are drawn in white and turn on their own layers; the colour is a layer multiplied over
+   them whose three tints fade into each other. Everything that moves is a transform or an opacity,
+   so the browser animates it without repainting the text. */
+.ring-light {
+  /* On phones the mirror is a little wider than the screen, so its glow reads above and below the card in front */
+  --mirror: min(112vw, 460px);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--mirror) * 1.36);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .ring-light {
+    --mirror: 580px;
+  }
+}
+.ring-light__glass {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  background: #0b0b0d;
+}
+/* Light from the mirror spilling onto the wall around it */
+.ring-light__haze {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.08) 62%, rgba(255, 255, 255, 0.025) 80%, transparent 96%);
+}
+.ring-light__mirror {
+  position: absolute;
+  inset: 13.235%; /* the mirror is 1 / 1.36 of the whole light */
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #000 30%, rgba(0, 0, 0, 0.55));
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.12), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.ring-light__ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  animation: ring-light-spin 60s linear infinite;
+  will-change: transform;
+}
+/* Kept a few pixels in from the edges: where it meets the edge of the glass, browsers can leak a
+   hairline of the white underneath */
+.ring-light__tint {
+  position: absolute;
+  inset: 3px;
+  mix-blend-mode: multiply;
+}
+.ring-light__tint > i {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, var(--tint) 84%, #fff 100%);
+}
+.ring-light__tint > i:nth-child(1) {
+  --tint: #2bff86;
+}
+.ring-light__tint > i:nth-child(2) {
+  --tint: #3a62ff;
+  opacity: 0;
+  animation: ring-light-blue 15s ease-in-out infinite;
+}
+.ring-light__tint > i:nth-child(3) {
+  --tint: #ff3cc0;
+  opacity: 0;
+  animation: ring-light-pink 15s ease-in-out infinite;
+}
+.ring-light:not([data-on]) * {
+  animation-play-state: paused;
+}
+@keyframes ring-light-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+/* Green holds, fades to blue; blue holds, fades to pink; pink holds, fades back to green */
+@keyframes ring-light-blue {
+  0%, 26% { opacity: 0; }
+  33%, 62% { opacity: 1; }
+  72%, 100% { opacity: 0; }
+}
+@keyframes ring-light-pink {
+  0%, 59% { opacity: 0; }
+  66%, 92% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring-light * {
+    animation: none !important;
+  }
+}

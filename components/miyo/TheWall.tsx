@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
+import RingLight from "@/components/miyo/RingLight";
 import { cn } from "@/lib/utils";
 import { display } from "@/components/fonts";
 import { HandNote, StepLabel, Sticker, VISIT } from "@/components/miyo/ui";
@@ -188,7 +189,7 @@ export default function TheWall({ items }: { items: GalleryItem[] }) {
 
       {/* The wall itself: real cups our guests built */}
       <div className="mt-16 md:mt-20 bg-miyo-ink text-white pt-16 pb-20">
-        <div className="max-w-7xl mx-auto px-6 md:px-10 mb-10 md:mb-14 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+        <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-10 mb-10 md:mb-14 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <p className="font-bold uppercase text-[11px] md:text-xs tracking-[0.3em] text-white/55">Community creations</p>
             <h4 className="mt-3 font-display uppercase text-5xl md:text-7xl leading-[0.9] tracking-wide">
@@ -197,9 +198,13 @@ export default function TheWall({ items }: { items: GalleryItem[] }) {
           </div>
           <HandNote className="text-miyo-pink text-2xl md:text-3xl -rotate-2">drag to scroll the wall →</HandNote>
         </div>
-        <div ref={galleryRef} className="relative h-[520px] md:h-[600px] w-full">
+        <div ref={galleryRef} data-cursor="drag" className="relative h-[520px] md:h-[600px] w-full">
+          {/* The "LOOK MOM I MADE IT!" ring light from the bar, glowing behind the wall */}
+          <RingLight />
           {fontReady && nearGallery && (
-            <CircularGallery items={items} bend={3} borderRadius={0.05} scrollEase={0.03} fontClassName="font-display font-normal" />
+            <div className="absolute inset-0 z-10">
+              <CircularGallery items={items} bend={3} borderRadius={0.05} scrollEase={0.03} fontClassName="font-display font-normal" />
+            </div>
           )}
         </div>
       </div>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { fontVariables } from "@/components/fonts";
 import SiteHeader from "@/components/miyo/SiteHeader";
+import CustomCursor from "@/components/miyo/CustomCursor";
 import { SITE_NAME, SITE_URL, businessJsonLd } from "@/lib/site";
 
 const DESCRIPTION =
@@ -44,6 +45,7 @@ export default function RootLayout({
         />
         <SiteHeader />
         {children}
+        <CustomCursor />
       </body>
     </html>
   );
